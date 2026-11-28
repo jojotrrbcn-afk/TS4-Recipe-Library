@@ -512,7 +512,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "generous-boss-challenge",
-    "name": "Generous Bo$ Challenge",
+    "name": "Generous Bo\u0024\u0024 Challenge",
     "year": 2022
   },
   {
