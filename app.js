@@ -2,6 +2,7 @@
 
 (function () {
   const STORAGE_KEY = 'little-sim-kitchen-recipes-v1';
+  const MAIN_TAB_KEY = 'little-sim-kitchen-last-main-tab-v1';
   const CATEGORIES = ['Breakfast', 'Brunch', 'Lunch', 'Dinner', 'Dessert', 'Snack', 'Baking', 'Drinks', 'Ingredient', 'Other'];
   const SKILLS = ['Cooking', 'Baking', 'Gourmet Cooking', 'Canning', 'Cheesemaking'];
   const SKILL_NONE = 'none';
@@ -512,6 +513,7 @@
     $('mainTabPalate').classList.toggle('active', palate);
     $('mainTabRecipes').setAttribute('aria-selected', String(!palate));
     $('mainTabPalate').setAttribute('aria-selected', String(palate));
+    try { localStorage.setItem(MAIN_TAB_KEY, palate ? 'palate' : 'recipes'); } catch (_) {}
     if (palate) requestPalateSync();
   }
 
@@ -554,6 +556,11 @@
     updateSkillLevelField();
     loadRecipes();
     render();
+    let lastMainTab = 'recipes';
+    try {
+      if (localStorage.getItem(MAIN_TAB_KEY) === 'palate') lastMainTab = 'palate';
+    } catch (_) {}
+    showMainTab(lastMainTab);
     $('addBtn').addEventListener('click', () => openForm(null));
     $('browseRecipesBtn').addEventListener('click', toggleLibrary);
     $('backToCreators').addEventListener('click', () => chooseCreator(null));
