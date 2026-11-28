@@ -143,6 +143,13 @@ window.BITLIFE_2026_WEEKLY = [
     "month": "2026-07"
   },
   {
+    "date": "2026-08-06",
+    "name": "Ken Enough Challenge",
+    "precision": "observed",
+    "sourceUrl": "https://www.reddit.com/r/BitLifeApp/comments/1vhinko/whyyyy/",
+    "month": "2026-08"
+  },
+  {
     "date": "2026-08-11",
     "name": "Nerd Challenge",
     "precision": "updated",
