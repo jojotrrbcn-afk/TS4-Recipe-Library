@@ -48,6 +48,18 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-
 .sources{font-size:11px;color:var(--muted);margin:12px 0 0;line-height:1.75}
 .sources a{display:inline-block;margin-right:12px}
 .empty{padding:20px;text-align:center;border:1px dashed var(--line);border-radius:9px;color:var(--muted)}
+.weekly-log{margin-top:17px}
+.weekly-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px}
+.weekly-head h2{margin:0 0 8px;font-size:27px}
+.weekly-list{display:grid;gap:0;max-height:650px;overflow:auto;margin-top:15px;border:1px solid var(--line);border-radius:11px}
+.weekly-row{display:grid;grid-template-columns:minmax(125px,.3fr) minmax(180px,1fr) auto;gap:12px;align-items:center;padding:10px 13px;border-bottom:1px solid var(--line);font-size:12px}
+.weekly-row:last-child{border-bottom:0}
+.weekly-row:nth-child(even){background:#f9f8f3}
+.weekly-date{color:var(--muted);font-size:11px;line-height:1.45}
+.weekly-title{font-weight:700;color:var(--ink)}
+.weekly-row a{font-size:11px;color:var(--olive);font-weight:650;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.weekly-caveat{font-size:11px;line-height:1.65;color:var(--muted);margin:11px 0 0}
+@media(max-width:520px){.weekly-row{grid-template-columns:1fr auto;gap:3px 10px}.weekly-date{grid-column:1/-1}}
 #toast{position:fixed;bottom:18px;right:18px;max-width:min(380px,90vw);color:#fff;background:var(--olive);border-radius:10px;padding:11px 16px;display:none;box-shadow:0 7px 24px #30494b30;font-size:12px;z-index:10}
 #toast.show{display:block}
 .hidden{display:none!important}
@@ -116,10 +128,52 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-
       </section>
     </div>
   </div>
+  <section class="card weekly-log" aria-label="2026 BitLife weekly challenges">
+    <div class="weekly-head">
+      <div>
+        <div class="eyebrow">March–November 2026 · Verified appearances</div>
+        <h2>2026 weekly challenge diary</h2>
+        <p class="muted" style="font-size:12px;max-width:720px;margin:0">Look back at the weekly featured challenges without cluttering the randomiser with reruns. The 283-name archive still contains each distinct challenge just once.</p>
+      </div>
+      <div class="buttons">
+        <div class="field"><label for="weekMonth">Month</label>
+          <select id="weekMonth"><option value="all">All months</option><option value="2026-03">March</option><option value="2026-04">April</option><option value="2026-05">May</option><option value="2026-06">June</option><option value="2026-07">July</option><option value="2026-08">August</option><option value="2026-09">September</option><option value="2026-10">October</option><option value="2026-11">November</option></select>
+        </div>
+        <button class="btn secondary small" id="copyWeekly" type="button">Copy displayed names</button>
+      </div>
+    </div>
+    <p class="weekly-caveat"><strong>How dates work:</strong> a walkthrough publication date is not necessarily the challenge's start date. Entries showing only a month have no verified day. This is a sourced <strong>partial log</strong>, with gaps where no trustworthy record was found. The currently live title is reported separately from past releases.</p>
+    <p class="count" id="weekCount"></p>
+    <div class="weekly-list" id="weekList"></div>
+  </section>
 </div>
 <div role="status" aria-live="polite" id="toast"></div>
 <script src="./challenge-data.js?v=bitlife-283-20261128-1"></script>
 <script src="./challenges-app.js?v=bitlife-archive-20261128-1"></script>
+<script src="./challenge-weeks-2026.js?v=weekly-20261128-1"></script>
+<script>
+(()=>{'use strict';
+const list=Array.isArray(window.BITLIFE_2026_WEEKLY)?window.BITLIFE_2026_WEEKLY:[];
+const labels=window.BITLIFE_2026_WEEKLY_LABELS||{};
+const month=document.getElementById('weekMonth'),out=document.getElementById('weekList'),count=document.getElementById('weekCount');
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateLabel=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T12:00:00Z')):new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s+'-01T12:00:00Z'));
+function chosen(){return list.filter(r=>month.value==='all'||r.month===month.value)}
+function draw(){
+ const rows=chosen();
+ count.textContent=rows.length+' sourced '+(rows.length===1?'appearance':'appearances')+(month.value==='all'?' across March–November 2026':'');
+ out.innerHTML=rows.map(r=>'<div class="weekly-row"><div class="weekly-date">'+escapeHtml(dateLabel(r.date))+'<div>'+escapeHtml(labels[r.precision]||'Source date')+'</div></div><div class="weekly-title">'+escapeHtml(r.name)+'</div><a href="'+escapeHtml(r.sourceUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Source for '+escapeHtml(r.name)+'">Source</a></div>').join('')||'<div class="empty">No verified challenges for this month yet.</div>';
+}
+month.addEventListener('change',draw);
+document.getElementById('copyWeekly').addEventListener('click',()=>{
+ const names=chosen().map(x=>'  '+x.name).join('\n');
+ if(!names)return;
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(names).catch(()=>alert('Copy was blocked by your browser.'));
+ else{const box=document.createElement('textarea');box.value=names;document.body.append(box);box.select();document.execCommand('copy');box.remove();}
+});
+draw();
+})();
+</script>
 <script>
 (()=>{if(window.parent===window)return;let last=0;function send(){const root=document.querySelector('.shell');if(!root)return;const height=Math.ceil(root.getBoundingClientRect().height+35);if(height!==last){last=height;window.parent.postMessage({type:'little-kitchen-challenges-height',height},window.location.origin)}}if(typeof ResizeObserver==='function')new ResizeObserver(send).observe(document.querySelector('.shell'));window.addEventListener('load',send);window.addEventListener('resize',send);send()})();
 </script>
