@@ -108,6 +108,13 @@ window.BITLIFE_2026_WEEKLY = [
     "month": "2026-06"
   },
   {
+    "date": "2026-06-28",
+    "name": "Love Is Love Challenge",
+    "precision": "observed",
+    "sourceUrl": "https://www.reddit.com/r/BitLifeApp/comments/1uhx02a/challenge_requirement_not_unlocking_even_though_i/",
+    "month": "2026-06"
+  },
+  {
     "date": "2026-07-04",
     "name": "Jolene Challenge",
     "precision": "start",
