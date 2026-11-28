@@ -59,6 +59,13 @@ window.BITLIFE_2026_WEEKLY = [
     "month": "2026-04"
   },
   {
+    "date": "2026-05",
+    "name": "Queen Mother Challenge",
+    "precision": "month",
+    "sourceUrl": "https://bitlife-life-simulator.fandom.com/wiki/Challenges",
+    "month": "2026-05"
+  },
+  {
     "date": "2026-05-03",
     "name": "Belko Challenge",
     "precision": "guide",
@@ -150,6 +157,13 @@ window.BITLIFE_2026_WEEKLY = [
     "month": "2026-08"
   },
   {
+    "date": "2026-09",
+    "name": "Under the Influence Challenge",
+    "precision": "month",
+    "sourceUrl": "https://gamingroute.com/bitlife-challenges/",
+    "month": "2026-09"
+  },
+  {
     "date": "2026-09-09",
     "name": "Bro Athlete Challenge",
     "precision": "start",
@@ -164,24 +178,17 @@ window.BITLIFE_2026_WEEKLY = [
     "month": "2026-09"
   },
   {
-    "date": "2026-09",
-    "name": "Under the Influence Challenge",
+    "date": "2026-10",
+    "name": "Paranormal Challenge",
     "precision": "month",
-    "sourceUrl": "https://gamingroute.com/bitlife-challenges/",
-    "month": "2026-09"
+    "sourceUrl": "https://lifesim.com/bitlife-guides/challenges-november-2026",
+    "month": "2026-10"
   },
   {
     "date": "2026-10",
     "name": "Urban Country Challenge",
     "precision": "month",
     "sourceUrl": "https://lifesim.com/bitlife-guides/urban-country-challenge",
-    "month": "2026-10"
-  },
-  {
-    "date": "2026-10",
-    "name": "Paranormal Challenge",
-    "precision": "month",
-    "sourceUrl": "https://lifesim.com/bitlife-guides/challenges-november-2026",
     "month": "2026-10"
   },
   {
@@ -192,10 +199,10 @@ window.BITLIFE_2026_WEEKLY = [
     "month": "2026-10"
   },
   {
-    "date": "2026-11-05",
-    "name": "Schwarzenegger Challenge",
-    "precision": "guide",
-    "sourceUrl": "https://www.destructoid.com/how-to-complete-the-schwarzenegger-challenge-in-bitlife/",
+    "date": "2026-11",
+    "name": "Maleficent Magician Challenge",
+    "precision": "month",
+    "sourceUrl": "https://lifesim.com/bitlife-guides/challenges-november-2026",
     "month": "2026-11"
   },
   {
@@ -206,10 +213,10 @@ window.BITLIFE_2026_WEEKLY = [
     "month": "2026-11"
   },
   {
-    "date": "2026-11",
-    "name": "Maleficent Magician Challenge",
-    "precision": "month",
-    "sourceUrl": "https://lifesim.com/bitlife-guides/challenges-november-2026",
+    "date": "2026-11-05",
+    "name": "Schwarzenegger Challenge",
+    "precision": "guide",
+    "sourceUrl": "https://www.destructoid.com/how-to-complete-the-schwarzenegger-challenge-in-bitlife/",
     "month": "2026-11"
   },
   {
