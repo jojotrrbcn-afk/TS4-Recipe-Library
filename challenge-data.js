@@ -956,6 +956,11 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "beauty-is-pain-challenge",
+    "name": "Beauty is Pain Challenge",
+    "year": 2024
+  },
+  {
     "id": "bro-athlete-challenge",
     "name": "Bro Athlete Challenge",
     "year": 2024
@@ -968,6 +973,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "ex-soldier-challenge",
     "name": "Ex-Soldier Challenge",
+    "year": 2024
+  },
+  {
+    "id": "fairest-in-the-land-challenge",
+    "name": "Fairest in the Land Challenge",
     "year": 2024
   },
   {
@@ -991,8 +1001,33 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "just-desserts-challenge",
+    "name": "Just Desserts Challenge",
+    "year": 2024
+  },
+  {
+    "id": "ken-enough-challenge",
+    "name": "Ken Enough Challenge",
+    "year": 2024
+  },
+  {
+    "id": "la-llorna-challenge",
+    "name": "La Llorna Challenge",
+    "year": 2024
+  },
+  {
+    "id": "lady-luck-challenge",
+    "name": "Lady Luck Challenge",
+    "year": 2024
+  },
+  {
     "id": "love-is-love-challenge",
     "name": "Love is Love Challenge",
+    "year": 2024
+  },
+  {
+    "id": "malpractice-millionaire-challenge",
+    "name": "Malpractice Millionaire Challenge",
     "year": 2024
   },
   {
@@ -1016,8 +1051,18 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "oogity-boogity-boo-challenge",
+    "name": "Oogity Boogity BOO Challenge",
+    "year": 2024
+  },
+  {
     "id": "pillar-of-the-community-challenge",
     "name": "Pillar of the Community Challenge",
+    "year": 2024
+  },
+  {
+    "id": "problem-child-challenge",
+    "name": "Problem Child Challenge",
     "year": 2024
   },
   {
@@ -1028,6 +1073,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "raving-lunar-tic-challenge",
     "name": "Raving Lunar-tic Challenge",
+    "year": 2024
+  },
+  {
+    "id": "save-a-horse-challenge",
+    "name": "Save a Horse Challenge",
     "year": 2024
   },
   {
@@ -1043,6 +1093,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "slay-belle-challenge",
     "name": "Slay Belle Challenge",
+    "year": 2024
+  },
+  {
+    "id": "sly-duper-challenge",
+    "name": "Sly Duper Challenge",
     "year": 2024
   },
   {
@@ -1063,6 +1118,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "winter-holiday-challenge",
     "name": "Winter Holiday Challenge",
+    "year": 2024
+  },
+  {
+    "id": "your-favourite-artist-challenge",
+    "name": "Your Favourite Artist Challenge",
     "year": 2024
   },
   {
@@ -1131,6 +1191,11 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2025
   },
   {
+    "id": "herc-the-merc-challenge",
+    "name": "Herc the Merc Challenge",
+    "year": 2025
+  },
+  {
     "id": "hot-wet-summer-challenge",
     "name": "Hot Wet Summer Challenge",
     "year": 2025
@@ -1186,8 +1251,18 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2025
   },
   {
+    "id": "mother-pucker-challenge",
+    "name": "Mother Pucker Challenge",
+    "year": 2025
+  },
+  {
     "id": "nerd-challenge",
     "name": "Nerd Challenge",
+    "year": 2025
+  },
+  {
+    "id": "nomad-challenge",
+    "name": "Nomad Challenge",
     "year": 2025
   },
   {
