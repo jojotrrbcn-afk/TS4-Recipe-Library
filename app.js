@@ -3,6 +3,8 @@
 (function () {
   const STORAGE_KEY = 'little-sim-kitchen-recipes-v1';
   const MAIN_TAB_KEY = 'little-sim-kitchen-last-main-tab-v1';
+  const PALATE_STORAGE_KEY = 'ts4-the-palate-v1';
+  const TASTE_FIELDS = ['prominent', 'flavours', 'textures', 'cuisines', 'types'];
   const CATEGORIES = ['Breakfast', 'Brunch', 'Lunch', 'Dinner', 'Dessert', 'Snack', 'Baking', 'Drinks', 'Ingredient', 'Other'];
   const SKILLS = ['Cooking', 'Baking', 'Gourmet Cooking', 'Canning', 'Cheesemaking'];
   const SKILL_NONE = 'none';
@@ -36,6 +38,22 @@
     }
   }
 
+  // Kitchen and The Palate share these comma-separated taste tags.
+  function normaliseTags(value, limit = 80) {
+    const entries = Array.isArray(value) ? value : String(value || '').split(/[,;\r\n]+/);
+    const result = [], seen = new Set();
+    for (const item of entries) {
+      if (typeof item !== 'string') continue;
+      const clean = item.trim().replace(/\s+/g, ' ').slice(0, 150);
+      const key = clean.toLocaleLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      result.push(clean);
+      if (result.length >= limit) break;
+    }
+    return result;
+  }
+
   function normaliseRecipe(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const name = String(value.name || '').trim().slice(0, 150);
@@ -44,8 +62,8 @@
     const skillType = SKILLS.includes(value.skillType) || value.skillType === SKILL_NONE ? value.skillType : '';
     const parsedLevel = Number(value.skillLevel);
     const skillLevel = SKILLS.includes(skillType) && Number.isInteger(parsedLevel) && parsedLevel >= 1 && parsedLevel <= 10 ? parsedLevel : null;
-    const ingredients = (Array.isArray(value.ingredients) ? value.ingredients : String(value.ingredients || '').split(/\r?\n/))
-      .filter((part) => typeof part === 'string').map((part) => part.trim().slice(0, 150)).filter(Boolean).slice(0, 80);
+    const ingredients = normaliseTags(value.ingredients);
+    const hasTasteFields = TASTE_FIELDS.every(key => Object.prototype.hasOwnProperty.call(value, key));
     return {
       id: typeof value.id === 'string' && value.id.length < 120 && value.id ? value.id : makeId(),
       name,
@@ -54,6 +72,13 @@
       skillType,
       skillLevel,
       ingredients,
+      kind: value.kind === 'Drink' || (!value.kind && meal === 'Drinks') ? 'Drink' : 'Food',
+      prominent: normaliseTags(value.prominent),
+      flavours: normaliseTags(value.flavours),
+      textures: normaliseTags(value.textures),
+      cuisines: normaliseTags(value.cuisines),
+      types: normaliseTags(value.types),
+      tasteDetailsVersion: value.tasteDetailsVersion === 1 || hasTasteFields ? 1 : 0,
       url: normaliseUrl(value.url),
       notes: String(value.notes || '').trim().slice(0, 2000),
       createdAt: typeof value.createdAt === 'string' && !Number.isNaN(Date.parse(value.createdAt)) ? value.createdAt : new Date().toISOString()
@@ -76,6 +101,53 @@
       recipes = [];
       alert('Your saved recipe data could not be read. It was not changed or overwritten. Please restore a backup if you have one.');
     }
+  }
+
+  // Backfill older Kitchen recipes with taste tags already entered in The Palate.
+  // Match by Kitchen ID, or an unambiguous recipe name; never overwrite newer fields.
+  function migrateLegacyPalateDetails() {
+    let kitchen, palate;
+    try {
+      kitchen = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      palate = JSON.parse(localStorage.getItem(PALATE_STORAGE_KEY));
+    } catch (_) { return; }
+    if (!Array.isArray(kitchen) || !Array.isArray(palate?.recipes)) return;
+    const oldById = new Map(kitchen.filter(x => x && typeof x.id === 'string').map(x => [x.id, x]));
+    const byLinked = new Map(palate.recipes.filter(x => x && typeof x.kitchenRecipeId === 'string').map(x => [x.kitchenRecipeId, x]));
+    const cleanName = x => String(x || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+    const kitchenCounts = new Map(), palateNames = new Map();
+    kitchen.forEach(x => {
+      const n = cleanName(x?.name);
+      if (n) kitchenCounts.set(n, (kitchenCounts.get(n) || 0) + 1);
+    });
+    palate.recipes.forEach(x => {
+      const n = cleanName(x?.name);
+      if (!n) return;
+      if (!palateNames.has(n)) palateNames.set(n, []);
+      palateNames.get(n).push(x);
+    });
+    let changed = false;
+    for (const recipe of recipes) {
+      const old = oldById.get(recipe.id);
+      if (!old || recipe.tasteDetailsVersion === 1) continue;
+      const name = cleanName(recipe.name), candidates = palateNames.get(name) || [];
+      const source = byLinked.get(recipe.id) ||
+        (kitchenCounts.get(name) === 1 && candidates.length === 1 ? candidates[0] : null);
+      if (!source) continue;
+      for (const field of TASTE_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(old, field)) continue;
+        const tags = normaliseTags(source[field]);
+        if (tags.length) { recipe[field] = tags; changed = true; }
+      }
+      if (!Object.prototype.hasOwnProperty.call(old, 'kind') && source.kind === 'Drink' && recipe.kind !== 'Drink') {
+        recipe.kind = 'Drink'; changed = true;
+      }
+      if (!recipe.notes && typeof source.notes === 'string' && source.notes.trim()) {
+        recipe.notes = source.notes.trim().slice(0, 2000); changed = true;
+      }
+      recipe.tasteDetailsVersion = 1; changed = true;
+    }
+    if (changed) saveRecipes(recipes);
   }
 
   function saveRecipes(next) {
@@ -245,7 +317,7 @@
 
   function matchesSearch(recipe, search) {
     if (!search) return true;
-    return [recipe.name, recipe.creator, recipe.meal, recipe.notes, skillRequirement(recipe), ...recipe.ingredients].some((part) => part.toLocaleLowerCase().includes(search));
+    return [recipe.name, recipe.creator, recipe.meal, recipe.notes, recipe.kind, skillRequirement(recipe), ...recipe.ingredients, ...recipe.prominent, ...recipe.flavours, ...recipe.textures, ...recipe.cuisines, ...recipe.types].some((part) => part.toLocaleLowerCase().includes(search));
   }
 
   function creatorKey(recipe) {
@@ -395,7 +467,13 @@
     $('recipeSkillType').value = recipe ? recipe.skillType : '';
     $('recipeSkillLevel').value = recipe && recipe.skillLevel !== null ? String(recipe.skillLevel) : '';
     updateSkillLevelField();
-    $('recipeIngredients').value = recipe ? recipe.ingredients.join('\n') : '';
+    $('recipeKind').value = recipe ? recipe.kind : 'Food';
+    $('recipeIngredients').value = recipe ? recipe.ingredients.join(', ') : '';
+    $('recipeProminent').value = recipe ? recipe.prominent.join(', ') : '';
+    $('recipeFlavours').value = recipe ? recipe.flavours.join(', ') : '';
+    $('recipeTextures').value = recipe ? recipe.textures.join(', ') : '';
+    $('recipeCuisines').value = recipe ? recipe.cuisines.join(', ') : '';
+    $('recipeTypes').value = recipe ? recipe.types.join(', ') : '';
     $('recipeUrl').value = recipe ? recipe.url : '';
     $('recipeNotes').value = recipe ? recipe.notes : '';
     $('recipeDialog').showModal();
@@ -428,6 +506,13 @@
       skillType: $('recipeSkillType').value,
       skillLevel: $('recipeSkillLevel').value,
       ingredients: $('recipeIngredients').value,
+      kind: $('recipeKind').value,
+      prominent: $('recipeProminent').value,
+      flavours: $('recipeFlavours').value,
+      textures: $('recipeTextures').value,
+      cuisines: $('recipeCuisines').value,
+      types: $('recipeTypes').value,
+      tasteDetailsVersion: 1,
       url,
       notes: $('recipeNotes').value,
       createdAt: existing ? existing.createdAt : new Date().toISOString()
@@ -530,7 +615,13 @@
     window.addEventListener('message', (event) => {
       const iframe = $('palateFrame');
       if (event.source !== iframe.contentWindow || event.origin !== window.location.origin) return;
-      if (!event.data || event.data.type !== 'little-kitchen-palate-height') return;
+      if (!event.data) return;
+      if (event.data.type === 'little-kitchen-edit-recipe' && typeof event.data.id === 'string') {
+        const recipe = recipes.find(item => item.id === event.data.id);
+        if (recipe) { showMainTab('recipes'); openForm(recipe); }
+        return;
+      }
+      if (event.data.type !== 'little-kitchen-palate-height') return;
       const height = Number(event.data.height);
       if (!Number.isFinite(height)) return;
       iframe.style.height = Math.max(640, Math.min(30000, height)) + 'px';
@@ -553,8 +644,10 @@
       $('recipeSkillLevel').add(new Option('Level ' + level, String(level)));
     }
     $('recipeSkillType').addEventListener('change', updateSkillLevelField);
+    $('recipeMeal').addEventListener('change', () => { if ($('recipeMeal').value === 'Drinks') $('recipeKind').value = 'Drink'; });
     updateSkillLevelField();
     loadRecipes();
+    migrateLegacyPalateDetails();
     render();
     let lastMainTab = 'recipes';
     try {
