@@ -591,14 +591,18 @@
 
 
   function showMainTab(next) {
-    const palate = next === 'palate';
-    $('recipesView').hidden = palate;
+    const palate = next === 'palate', challenges = next === 'challenges';
+    const recipesTab = !palate && !challenges;
+    $('recipesView').hidden = !recipesTab;
     $('palateView').hidden = !palate;
-    $('mainTabRecipes').classList.toggle('active', !palate);
-    $('mainTabPalate').classList.toggle('active', palate);
-    $('mainTabRecipes').setAttribute('aria-selected', String(!palate));
-    $('mainTabPalate').setAttribute('aria-selected', String(palate));
-    try { localStorage.setItem(MAIN_TAB_KEY, palate ? 'palate' : 'recipes'); } catch (_) {}
+    $('challengesView').hidden = !challenges;
+    for (const [tab,active] of [
+      ['mainTabRecipes',recipesTab],['mainTabPalate',palate],['mainTabChallenges',challenges]
+    ]) {
+      $(tab).classList.toggle('active',active);
+      $(tab).setAttribute('aria-selected',String(active));
+    }
+    try { localStorage.setItem(MAIN_TAB_KEY, challenges ? 'challenges' : palate ? 'palate' : 'recipes'); } catch (_) {}
     if (palate) requestPalateSync();
   }
 
@@ -612,9 +616,18 @@
   function setupMainTabs() {
     $('mainTabRecipes').addEventListener('click', () => showMainTab('recipes'));
     $('mainTabPalate').addEventListener('click', () => showMainTab('palate'));
+    $('mainTabChallenges').addEventListener('click', () => showMainTab('challenges'));
     window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin || !event.data) return;
+      const challengeFrame = $('challengesFrame');
+      if (challengeFrame && event.source === challengeFrame.contentWindow &&
+          event.data.type === 'little-kitchen-challenges-height') {
+        const height = Number(event.data.height);
+        if (Number.isFinite(height)) challengeFrame.style.height = Math.max(640, Math.min(30000, height)) + 'px';
+        return;
+      }
       const iframe = $('palateFrame');
-      if (event.source !== iframe.contentWindow || event.origin !== window.location.origin) return;
+      if (event.source !== iframe.contentWindow) return;
       if (!event.data) return;
       if (event.data.type === 'little-kitchen-edit-recipe' && typeof event.data.id === 'string') {
         const recipe = recipes.find(item => item.id === event.data.id);
@@ -626,11 +639,12 @@
       if (!Number.isFinite(height)) return;
       iframe.style.height = Math.max(640, Math.min(30000, height)) + 'px';
     });
-    const tabs = [$('mainTabRecipes'), $('mainTabPalate')];
+    const tabs = [$('mainTabRecipes'), $('mainTabPalate'), $('mainTabChallenges')];
     tabs.forEach((button, index) => button.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
       event.preventDefault();
-      const other = tabs[1 - index];
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const other = tabs[(index + direction + tabs.length) % tabs.length];
       other.focus();
       other.click();
     }));
@@ -651,7 +665,8 @@
     render();
     let lastMainTab = 'recipes';
     try {
-      if (localStorage.getItem(MAIN_TAB_KEY) === 'palate') lastMainTab = 'palate';
+      const remembered = localStorage.getItem(MAIN_TAB_KEY);
+      if (remembered === 'palate' || remembered === 'challenges') lastMainTab = remembered;
     } catch (_) {}
     showMainTab(lastMainTab);
     $('addBtn').addEventListener('click', () => openForm(null));
