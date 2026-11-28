@@ -129,6 +129,13 @@ window.BITLIFE_2026_WEEKLY = [
     "month": "2026-07"
   },
   {
+    "date": "2026-07-21",
+    "name": "Ex-Soldier Challenge",
+    "precision": "updated",
+    "sourceUrl": "https://www.destructoid.com/how-to-complete-the-ex-soldier-challenge-in-bitlife/",
+    "month": "2026-07"
+  },
+  {
     "date": "2026-07-27",
     "name": "Demon Slayer Challenge",
     "precision": "guide",
