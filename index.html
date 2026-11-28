@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#EAE0CC">
   <meta name="description" content="Your personal The Sims 4 CC recipe library. Add recipes by hand and let the randomiser choose what to cook.">
   <title>Little Sim Kitchen | Recipe Library</title>
-  <link rel="stylesheet" href="./styles.css?v=unified-recipes-20261128-1">
-  <script src="./app.js?v=unified-recipes-20261128-1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=bitlife-challenges-20261128-1">
+  <script src="./app.js?v=bitlife-challenges-20261128-1" defer></script>
 </head>
 <body>
   <div class="site-shell">
@@ -25,6 +25,7 @@
     <nav class="app-tabs" role="tablist" aria-label="Little Sim Kitchen sections">
       <button id="mainTabRecipes" class="app-tab active" role="tab" type="button" aria-selected="true" aria-controls="recipesView">✿ Recipes</button>
       <button id="mainTabPalate" class="app-tab" role="tab" type="button" aria-selected="false" aria-controls="palateView">♡ The Palate</button>
+      <button id="mainTabChallenges" class="app-tab" role="tab" type="button" aria-selected="false" aria-controls="challengesView">✦ BitLife Challenges</button>
     </nav>
     <main>
       <div id="recipesView" role="tabpanel" aria-labelledby="mainTabRecipes">
@@ -122,6 +123,9 @@
           <p>Open your original <strong>The_Palate_TS4_v2.html</strong>, click <strong>Back up</strong> and save its JSON file. Here, open <strong>Data &amp; help → Restore a backup (.json)</strong> in The Palate below. Your existing local-file data cannot transfer automatically to this website. Import your old backup <em>before</em> adding new Palate data, because restore replaces Palate's current data.</p>
         </details>
         <iframe id="palateFrame" class="palate-frame" src="./palate.html?v=paired-drinks-20261128-1" title="The Palate taste-testing and Sim profiles" loading="lazy"></iframe>
+      </section>
+      <section id="challengesView" class="palate-host challenge-host" role="tabpanel" aria-labelledby="mainTabChallenges" hidden>
+        <iframe id="challengesFrame" class="palate-frame challenge-frame" src="./challenges.html?v=bitlife-challenges-20261128-1" title="BitLife Challenges for Sims 4 story randomising" loading="lazy"></iframe>
       </section>
     </main>
     <footer class="site-footer">
