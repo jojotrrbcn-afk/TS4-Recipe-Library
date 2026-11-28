@@ -7,10 +7,12 @@ const meals=[
   ['lunch','Lunch'],
   ['dinner','Dinner'],
   ['snack','Snack'],
-  ['dessert','Dessert'],
-  ['drinks','Drinks']
+  ['dessert','Dessert']
 ];
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const drinkCategory='drinks';
+const drinkSlot=(day,meal)=>day+':'+meal+':drink';
+const isDrinkSlot=slot=>slot.endsWith(':drink');
 let simId='',week='',selected='',drag=null;
 
 function keyForDate(date){
@@ -44,8 +46,8 @@ function recipeMeal(recipe){
   const source=api.clean(recipe.kitchenMeal||'');
   const types=Array.isArray(recipe.types)?recipe.types.map(api.clean):[];
   const tags=source&&!['other','ingredient','baking'].includes(source)?[source]:types;
-  if(tags.includes('breakfast')||tags.includes('brunch'))return 'breakfast';
   if(recipe.kind==='Drink'||tags.includes('drink')||tags.includes('drinks'))return 'drinks';
+  if(tags.includes('breakfast')||tags.includes('brunch'))return 'breakfast';
   for(const [key] of meals){
     if(key!=='breakfast'&&key!=='drinks'&&tags.includes(key))return key;
   }
@@ -63,44 +65,83 @@ function shuffled(source){
   }
   return arr;
 }
-function makeSlots(sim,previous){
+function groupsFor(sim){
   const suitable=candidates(sim),groups={};
-  for(const [key] of meals){
+  for(const [key] of [...meals,[drinkCategory,'Drinks']]){
     const recipes=suitable.filter(r=>recipeMeal(r)===key);
     groups[key]={
       tiers:[5,4,3].map(score=>({score,weight:score===5?5:score===4?3:1,
         pool:recipes.filter(r=>Number(sim.ratings[r.id]?.score)===score).map(r=>r.id),bag:[],last:''}))
     };
   }
-  const slots={};
-  for(let d=0;d<7;d++){
-    for(const [key] of meals){
-      const group=groups[key],slot=d+':'+key;
-      const tiers=group.tiers.filter(tier=>tier.pool.length);
-      if(!tiers.length){slots[slot]='';continue}
-      // Choose the preference tier first. This prevents a large collection of
-      // neutral foods from overpowering a smaller collection of favourites.
-      const total=tiers.reduce((sum,tier)=>sum+tier.weight,0);
-      let roll=api.rand()*total,chosenTier=tiers[tiers.length-1];
-      for(const tier of tiers){
-        roll-=tier.weight;
-        if(roll<0){chosenTier=tier;break}
-      }
-      if(!chosenTier.bag.length){
-        chosenTier.bag=shuffled(chosenTier.pool);
-        if(chosenTier.bag.length>1&&chosenTier.bag[0]===chosenTier.last){
-          const index=chosenTier.bag.findIndex(id=>id!==chosenTier.last);
-          [chosenTier.bag[0],chosenTier.bag[index]]=[chosenTier.bag[index],chosenTier.bag[0]];
-        }
-      }
-      const alternative=chosenTier.bag.length>1?
-        chosenTier.bag.findIndex(id=>id!==previous[slot]&&id!==chosenTier.last):-1;
-      const choice=chosenTier.bag.splice(alternative<0?0:alternative,1)[0];
-      slots[slot]=choice;
-      chosenTier.last=choice;
+  return groups;
+}
+function drawFrom(group,previousId){
+  const tiers=group.tiers.filter(tier=>tier.pool.length);
+  if(!tiers.length)return '';
+  // Preserve the original 5:3:1 weighting for loved, liked and neutral recipes.
+  const total=tiers.reduce((sum,tier)=>sum+tier.weight,0);
+  let roll=api.rand()*total,chosenTier=tiers[tiers.length-1];
+  for(const tier of tiers){
+    roll-=tier.weight;
+    if(roll<0){chosenTier=tier;break}
+  }
+  if(!chosenTier.bag.length){
+    chosenTier.bag=shuffled(chosenTier.pool);
+    if(chosenTier.bag.length>1&&chosenTier.bag[0]===chosenTier.last){
+      const index=chosenTier.bag.findIndex(id=>id!==chosenTier.last);
+      [chosenTier.bag[0],chosenTier.bag[index]]=[chosenTier.bag[index],chosenTier.bag[0]];
     }
   }
+  const alternative=chosenTier.bag.length>1?
+    chosenTier.bag.findIndex(id=>id!==previousId&&id!==chosenTier.last):-1;
+  const choice=chosenTier.bag.splice(alternative<0?0:alternative,1)[0];
+  chosenTier.last=choice;
+  return choice;
+}
+function makeDrinkSlots(sim,previous,groups=groupsFor(sim)){
+  const result={};
+  for(let d=0;d<7;d++){
+    for(const [mealKey] of meals){
+      const slot=drinkSlot(d,mealKey);
+      result[slot]=drawFrom(groups[drinkCategory],previous?.[slot]||'');
+    }
+  }
+  return result;
+}
+function makeSlots(sim,previous){
+  const groups=groupsFor(sim),slots={};
+  for(let d=0;d<7;d++){
+    for(const [key] of meals){
+      const slot=d+':'+key;
+      slots[slot]=drawFrom(groups[key],previous?.[slot]||'');
+    }
+  }
+  Object.assign(slots,makeDrinkSlots(sim,previous,groups));
   return slots;
+}
+// Add companion drinks to previously generated plans without changing any saved
+// meals. Keep the old once-daily drink as the dinner drink for that day.
+function ensureDrinkSlots(sim,plan){
+  if(!plan?.slots||plan.drinkPairingVersion===1)return;
+  const oldSlots=plan.slots,oldVersion=plan.drinkPairingVersion;
+  const proposed=makeDrinkSlots(sim,oldSlots),added=[];
+  for(let d=0;d<7;d++){
+    for(const [mealKey] of meals){
+      const key=drinkSlot(d,mealKey);
+      if(Object.prototype.hasOwnProperty.call(oldSlots,key))continue;
+      const legacy=d+':drinks';
+      oldSlots[key]=mealKey==='dinner'&&typeof oldSlots[legacy]==='string'&&oldSlots[legacy]
+        ?oldSlots[legacy]:proposed[key];
+      added.push(key);
+    }
+  }
+  plan.drinkPairingVersion=1;
+  if(!api.save()){
+    for(const key of added)delete oldSlots[key];
+    if(oldVersion===undefined)delete plan.drinkPairingVersion;
+    else plan.drinkPairingVersion=oldVersion;
+  }
 }
 function generate(){
   const sim=currentSim();
@@ -110,7 +151,7 @@ function generate(){
     return;
   }
   const all=storage(),key=sim.id+'::'+currentWeek(),old=all[key];
-  all[key]={simId:sim.id,weekStart:currentWeek(),slots:makeSlots(sim,old?.slots||{}),createdAt:new Date().toISOString()};
+  all[key]={simId:sim.id,weekStart:currentWeek(),slots:makeSlots(sim,old?.slots||{}),drinkPairingVersion:1,createdAt:new Date().toISOString()};
   if(!api.save()){if(old)all[key]=old;else delete all[key];return}
   selected='';
   api.render();
@@ -125,7 +166,7 @@ function changeWeek(amount){
 }
 function move(from,to){
   const sim=currentSim(),plan=currentPlan();
-  if(!sim||!plan?.slots||from===to)return false;
+  if(!sim||!plan?.slots||from===to||isDrinkSlot(from)!==isDrinkSlot(to))return false;
   if(!Object.prototype.hasOwnProperty.call(plan.slots,from)||!Object.prototype.hasOwnProperty.call(plan.slots,to))return false;
   const allowed=new Set(candidates(sim).map(r=>r.id));
   if(!allowed.has(plan.slots[from]))return false;
@@ -152,17 +193,45 @@ function selectSlot(slot){
   selected=slot;
   api.render();
 }
+function renderPlanSlot(slot,dayLabel,mealLabel,plan,sim,byId){
+  const id=plan.slots?.[slot]||'',r=byId.get(id),isDrink=isDrinkSlot(slot);
+  const stillExists=id?api.getState().recipes.some(x=>x.id===id):false;
+  let content='';
+  if(r){
+    const score=Number(sim.ratings[r.id]?.score);
+    const ratingName=score===5?'Loved':score===4?'Liked':'Neutral';
+    const status=score===5?'love':score===4?'like':'neutral';
+    const favourite=api.isFavouriteRecipe(sim,r);
+    content='<span class="plan-dish">'+api.esc(r.name)+'</span>'+
+      '<span class="plan-rating '+status+'">'+(favourite?'★ ':'')+ratingName+'</span>';
+  }else if(id){
+    content='<span class="plan-no-food">'+
+      (stillExists?'Opinion changed':'Recipe unavailable')+
+      '<small>Randomise again</small></span>';
+  }else{
+    content='<span class="plan-no-food">'+(isDrink?'No rated drink yet':'Not yet planned')+'</span>';
+  }
+  const isSelected=selected===slot;
+  const typeClass=isDrink?' plan-drink-slot':'';
+  const title=isDrink?'Drag or click to swap this drink with another drink':
+    'Drag or click to swap this food with another food';
+  return '<button type="button" class="plan-slot'+typeClass+(isSelected?' selected':'')+
+    '" data-plan-slot="'+api.esc(slot)+'" '+(r?'draggable="true"':'')+
+    ' aria-pressed="'+isSelected+'" aria-label="'+api.esc(dayLabel+', '+mealLabel+': '+(r?r.name:id?'unavailable':'empty'))+
+    '" title="'+title+'">'+(isDrink?'<span class="plan-drink-label">♧ Drink</span>':'')+content+'</button>';
+}
 function render(){
   const sim=currentSim(),start=dateFromKey(currentWeek());
   const end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+6);
   const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'});
   const weekLabel=dateFormat.format(start)+' – '+dateFormat.format(end);
   const plan=currentPlan(),suitable=sim?candidates(sim):[];
+  if(sim&&plan)ensureDrinkSlots(sim,plan);
   const byId=new Map(suitable.map(r=>[r.id,r]));
   const counts={5:0,4:0,3:0};
   suitable.forEach(recipe=>{counts[Number(sim.ratings[recipe.id].score)]++});
 
-  let output=api.section('Weekly meal plan','Your personalised week at a glance, from familiar favourites to occasional neutral dishes.')+
+  let output=api.section('Weekly meal plan','Your personalised week at a glance, with a drink beside every meal, snack and dessert.')+
     '<div class="card plan-top"><div class="plan-controls"><div class="field"><label for="plan-sim">Whose menu?</label><select id="plan-sim">'+
     api.opts(api.getState().sims,sim?.id||'','Choose a Sim')+'</select></div>'+
     '<div class="plan-week"><button type="button" class="btn ghost small" data-plan-action="previous" aria-label="Previous week">←</button>'+
@@ -173,7 +242,7 @@ function render(){
     '<span><i class="legend-dot like"></i><b>Liked</b> · 3 chances</span>'+
     '<span><i class="legend-dot neutral"></i><b>Neutral</b> · 1 chance</span>'+
     '</div>'+
-    '<p class="plan-help">The randomiser chooses from a Sim’s <b>saved taste ratings</b>. Loved recipes are most likely, liked recipes follow, and neutral foods occasionally appear. Untested, disliked and hated recipes are excluded. If only one suitable dish exists for a meal, it repeats all week.</p>'+
+    '<p class="plan-help">The randomiser chooses from a Sim’s <b>saved taste ratings</b>. Loved recipes are most likely, liked recipes follow, and neutral foods occasionally appear. Untested, disliked and hated recipes are excluded. If only one suitable dish or drink exists for a slot, it repeats as needed. Each food slot gets its own drink; drinks must also be taste-tested first.</p>'+
     '<div class="plan-generate"><button type="button" class="btn" data-plan-action="generate"'+(!sim||!suitable.length?' disabled':'')+'>'+
     (plan?'↻ Randomise again':'✦ Create weekly menu')+'</button>'+
     (sim?'<span class="plan-count">'+counts[5]+' loved · '+counts[4]+' liked · '+counts[3]+' neutral recipes</span>':'')+
@@ -183,7 +252,7 @@ function render(){
   if(!suitable.length)return output+'<div class="empty plan-empty"><strong>No saved recipe opinions yet</strong>Use Taste test to discover recipes this Sim loves, likes or feels neutral about.</div></div>';
   if(!plan)return output+'<div class="empty plan-empty"><strong>Ready to plan '+api.esc(sim.name)+'’s week?</strong>Choose Create weekly menu to fill the table.</div></div>';
 
-  if(selected)output+='<p class="plan-selected" role="status">Meal selected. Click another slot, even on a different day or meal, to swap or move it. Click this slot again to cancel.</p>';
+  if(selected)output+='<p class="plan-selected" role="status">Slot selected. Click another food slot to swap meals, or another drink slot to swap beverages. Click this slot again to cancel.</p>';
   output+='</div><div class="plan-table-scroll" role="region" tabindex="0" aria-label="Weekly meal timetable, scroll horizontally for more days">'+
     '<table class="plan-table"><thead><tr><th scope="col" class="plan-corner">MEAL <span>✿</span></th>';
   for(let d=0;d<7;d++){
@@ -194,36 +263,19 @@ function render(){
 
   for(const [mealKey,mealName] of meals){
     output+='<tr><th scope="row" class="plan-row-label"><span class="meal-symbol" aria-hidden="true">'+
-      ({breakfast:'☀',lunch:'◒',dinner:'✦',snack:'✿',dessert:'♡',drinks:'♧'}[mealKey])+
+      ({breakfast:'☀',lunch:'◒',dinner:'✦',snack:'✿',dessert:'♡'}[mealKey])+
       '</span><span>'+api.esc(mealName)+'</span></th>';
     for(let d=0;d<7;d++){
-      const slot=d+':'+mealKey,id=plan.slots?.[slot]||'';
-      const r=byId.get(id),stillExists=id?api.getState().recipes.some(x=>x.id===id):false;
-      let content;
-      if(r){
-        const score=Number(sim.ratings[r.id]?.score);
-        const ratingName=score===5?'Loved':score===4?'Liked':'Neutral';
-        const status=score===5?'love':score===4?'like':'neutral';
-        const favourite=api.isFavouriteRecipe(sim,r);
-        content='<span class="plan-dish">'+api.esc(r.name)+'</span>'+
-          '<span class="plan-rating '+status+'">'+(favourite?'★ ':'')+ratingName+'</span>';
-      }else if(id){
-        content='<span class="plan-no-food">'+
-          (stillExists?'Opinion changed':'Recipe unavailable')+
-          '<small>Randomise again</small></span>';
-      }else{
-        content='<span class="plan-no-food">Not yet planned</span>';
-      }
-      const isSelected=selected===slot;
-      output+='<td><button type="button" class="plan-slot'+(isSelected?' selected':'')+
-        '" data-plan-slot="'+api.esc(slot)+'" '+(r?'draggable="true"':'')+
-        ' aria-pressed="'+isSelected+'" aria-label="'+api.esc(days[d]+', '+mealName+': '+(r?r.name:'empty'))+
-        '" title="Drag to move or swap, or click this meal then its destination">'+content+'</button></td>';
+      const foodSlot=d+':'+mealKey,beverageSlot=drinkSlot(d,mealKey);
+      output+='<td class="plan-meal-cell"><div class="plan-meal-pair">'+
+        renderPlanSlot(foodSlot,days[d],mealName,plan,sim,byId)+
+        renderPlanSlot(beverageSlot,days[d],mealName+' drink',plan,sim,byId)+
+        '</div></td>';
     }
     output+='</tr>';
   }
   output+='</tbody></table></div>'+
-    '<p class="plan-footer"><span aria-hidden="true">↔</span> Scroll sideways to see every day on smaller screens. Drag meals between cells to move or swap them; on touchscreens or with a keyboard, select one meal and then its destination. Your changes save automatically, and Randomise again replaces this week’s plan.</p>';
+    '<p class="plan-footer"><span aria-hidden="true">↔</span> Scroll sideways to see every day on smaller screens. Every meal, snack and dessert has its own paired drink. Drag food to another food slot or a drink to another drink slot; on touchscreens or with a keyboard, select a slot and then its destination. Changes save automatically, and Randomise again replaces this week’s plan.</p>';
   return output;
 }
 document.addEventListener('click',e=>{
