@@ -112,11 +112,14 @@ body{background:transparent;color:var(--ink);font-family:system-ui,-apple-system
 (()=>{'use strict';
 const KEY='ts4-the-palate-v1';
 const KITCHEN_KEY='little-sim-kitchen-recipes-v1';
+const NAV_KEY='ts4-the-palate-last-section-v1';
+const NAV_TABS=['taste','sims','recipes','plan','history','data'];
 const TYPES={ingredients:'Ingredients',flavours:'Flavours',textures:'Textures',cuisines:'Cuisines',types:'Food & drink types'};
 const RATING=['','Hates it','Dislikes it','Neutral','Likes it','Loves it'];
 const PREF={ '-2':'Hates', '-1':'Dislikes', '0':'Neutral', '1':'Likes', '2':'Loves'};
 const DEFAULT={version:1,sims:[],recipes:[],history:[],mealPlans:{}};
 let state=load();let tab='taste', simChoice='', recipeChoice='', chosenSim='', chosenRecipe='', editingSim=false,editingRecipe=false,searchRecipes='',searchSims='',kindFilter='all',boardKind='all',lastOutcome=null;
+try{const remembered=localStorage.getItem(NAV_KEY);if(NAV_TABS.includes(remembered))tab=remembered}catch(e){}
 const $=sel=>document.querySelector(sel);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=> (globalThis.crypto && crypto.randomUUID)?crypto.randomUUID():'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
@@ -207,7 +210,7 @@ function opts(items,selected,placeholder){return '<option value="">'+esc(placeho
 function bar(score){return '<div class="scores" aria-label="'+esc(score)+' out of 5">'+[1,2,3,4,5].map(n=>`<span class="${n<=score?'fill':''}"></span>`).join('')+'</div>'}
 function tagnode(s,cls=''){return `<span class="tag ${cls}">${esc(pretty(s))}</span>`}
 function section(title,desc,buttons=''){return `<div class="section-head"><div><h2>${title}</h2><p>${desc}</p></div><div class="actions">${buttons}</div></div>`}
-function render(){ensureSelection();$('.nav button.active')?.classList.remove('active');$(`[data-nav="${tab}"]`)?.classList.add('active');$('#main').innerHTML=({taste:renderTaste,sims:renderSims,recipes:renderRecipes,plan:()=>window.PalateMealPlanner.render(),history:renderHistory,data:renderData}[tab])();}
+function render(){try{localStorage.setItem(NAV_KEY,tab)}catch(e){}ensureSelection();$('.nav button.active')?.classList.remove('active');$(`[data-nav="${tab}"]`)?.classList.add('active');$('#main').innerHTML=({taste:renderTaste,sims:renderSims,recipes:renderRecipes,plan:()=>window.PalateMealPlanner.render(),history:renderHistory,data:renderData}[tab])();}
 function renderTaste(){let sim=state.sims.find(s=>s.id===chosenSim),recipe=state.recipes.find(r=>r.id===chosenRecipe),rated=sim&&recipe?pvals(sim).ratings[recipe.id]:null;
 let ready=!!sim&&!!recipe;
 return section('The first taste','Discover consistent, individual reactions to any food or drink, including custom recipes.')+
@@ -306,9 +309,9 @@ window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==wi
 window.PalatePlannerBridge={
   getState:()=>state,save,render,esc,opts,section,pvals,isFavouriteRecipe,rand,toast,clean
 };
-// First paint.
+// First paint after the meal planner script has loaded (needed when restoring its tab).
 syncKitchenRecipes();
-render();
+document.addEventListener('DOMContentLoaded',render,{once:true});
 })();
 </script>
 <script src="./meal-plan.js?v=timetable-20261127-1"></script>
