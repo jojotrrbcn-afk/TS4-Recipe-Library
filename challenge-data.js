@@ -1,6 +1,6 @@
-/* Curated, deduplicated BitLife challenge names, cross-checked against the community wiki.
-   This is NOT an exhaustive feed. New challenges and rereleases may be missing.
-   2026 largely consisted of reruns; names are grouped by their original release year.
+/* 283 distinct BitLife challenge titles from the user's consolidated list through March 2026.
+   This is the baseline through March 2026, not a claim that later 2026 releases are included.
+   Names are grouped by original release year. Rereleases should not create duplicates.
    Source: https://bitlife-life-simulator.fandom.com/wiki/Challenges
    Other historical reference: https://progameguides.com/bitlife/all-past-challenges-and-requirements-in-bitlife/
 */
@@ -726,6 +726,11 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2023
   },
   {
+    "id": "attack-titan-challenge",
+    "name": "Attack Titan Challenge",
+    "year": 2023
+  },
+  {
     "id": "beast-beauty-challenge",
     "name": "Beast & Beauty Challenge",
     "year": 2023
@@ -743,6 +748,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "catch-em-all-challenge",
     "name": "Catch Em All Challenge",
+    "year": 2023
+  },
+  {
+    "id": "change-of-heart-challenge",
+    "name": "Change of Heart Challenge",
     "year": 2023
   },
   {
@@ -773,6 +783,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "full-glam-challenge",
     "name": "Full Glam Challenge",
+    "year": 2023
+  },
+  {
+    "id": "full-metal-soldier-challenge",
+    "name": "Full Metal Soldier Challenge",
     "year": 2023
   },
   {
@@ -911,6 +926,11 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2023
   },
   {
+    "id": "snowbird-challenge",
+    "name": "Snowbird Challenge",
+    "year": 2023
+  },
+  {
     "id": "spare-change-challenge",
     "name": "Spare Change Challenge",
     "year": 2023
@@ -971,6 +991,21 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "disco-inferno-challenge",
+    "name": "Disco Inferno Challenge",
+    "year": 2024
+  },
+  {
+    "id": "eager-beaver-challenge",
+    "name": "Eager Beaver Challenge",
+    "year": 2024
+  },
+  {
+    "id": "espresso-challenge",
+    "name": "Espresso Challenge",
+    "year": 2024
+  },
+  {
     "id": "ex-soldier-challenge",
     "name": "Ex-Soldier Challenge",
     "year": 2024
@@ -1026,6 +1061,11 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "love-isle-challenge",
+    "name": "Love Isle Challenge",
+    "year": 2024
+  },
+  {
     "id": "malpractice-millionaire-challenge",
     "name": "Malpractice Millionaire Challenge",
     "year": 2024
@@ -1033,6 +1073,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "master-of-the-elements-challenge",
     "name": "Master of the Elements Challenge",
+    "year": 2024
+  },
+  {
+    "id": "model-mischief-challenge",
+    "name": "Model Mischief Challenge",
     "year": 2024
   },
   {
@@ -1063,6 +1108,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "problem-child-challenge",
     "name": "Problem Child Challenge",
+    "year": 2024
+  },
+  {
+    "id": "professor-of-cityburg-challenge",
+    "name": "Professor of Cityburg Challenge",
     "year": 2024
   },
   {
@@ -1116,6 +1166,11 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "stud-muffin-challenge",
+    "name": "Stud Muffin Challenge",
+    "year": 2024
+  },
+  {
     "id": "tortured-artist-challenge",
     "name": "Tortured Artist Challenge",
     "year": 2024
@@ -1126,6 +1181,11 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "ultimate-cat-lady-challenge",
+    "name": "Ultimate Cat Lady Challenge",
+    "year": 2024
+  },
+  {
     "id": "urban-country-challenge",
     "name": "Urban Country Challenge",
     "year": 2024
@@ -1133,6 +1193,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "viral-villager-challenge",
     "name": "Viral Villager Challenge",
+    "year": 2024
+  },
+  {
+    "id": "warrior-woman-challenge",
+    "name": "Warrior Woman Challenge",
     "year": 2024
   },
   {
