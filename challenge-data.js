@@ -1071,6 +1071,11 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "pushing-roses-challenge",
+    "name": "Pushing Roses Challenge",
+    "year": 2024
+  },
+  {
     "id": "raving-lunar-tic-challenge",
     "name": "Raving Lunar-tic Challenge",
     "year": 2024
@@ -1078,6 +1083,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "save-a-horse-challenge",
     "name": "Save a Horse Challenge",
+    "year": 2024
+  },
+  {
+    "id": "seaman-challenge",
+    "name": "Seaman Challenge",
     "year": 2024
   },
   {
@@ -1106,8 +1116,18 @@ window.BITLIFE_CHALLENGE_SEED = [
     "year": 2024
   },
   {
+    "id": "tortured-artist-challenge",
+    "name": "Tortured Artist Challenge",
+    "year": 2024
+  },
+  {
     "id": "turn-back-time-challenge",
     "name": "Turn Back Time Challenge",
+    "year": 2024
+  },
+  {
+    "id": "urban-country-challenge",
+    "name": "Urban Country Challenge",
     "year": 2024
   },
   {
@@ -1118,6 +1138,11 @@ window.BITLIFE_CHALLENGE_SEED = [
   {
     "id": "winter-holiday-challenge",
     "name": "Winter Holiday Challenge",
+    "year": 2024
+  },
+  {
+    "id": "yandere-challenge",
+    "name": "Yandere Challenge",
     "year": 2024
   },
   {
