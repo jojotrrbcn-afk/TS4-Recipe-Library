@@ -17,6 +17,19 @@
 @media(max-width:550px){.kanban{grid-template-columns:1fr}.board-intro{align-items:stretch}.board-filter{width:100%}}
 </style>
 
+<style id="taste-recipe-search-styles">
+/* Compact live recipe finder, replacing the long Taste Test select menu. */
+.taste-recipe-results{max-height:290px;overflow-y:auto;overscroll-behavior:contain;margin:7px 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 7px 22px #30494b14}
+.taste-recipe-results[hidden]{display:none!important}
+.taste-search-count{position:sticky;top:0;background:var(--green2);color:var(--ink);padding:8px 11px;font-size:12px;font-weight:650;z-index:1;border-bottom:1px solid var(--line)}
+.taste-recipe-option{display:block;width:100%;padding:9px 12px;text-align:left;background:var(--card);color:var(--ink);border:0;border-bottom:1px solid var(--line);cursor:pointer}
+.taste-recipe-option:last-child{border-bottom:0}
+.taste-recipe-option strong{display:block;font-size:13px;line-height:1.4}
+.taste-recipe-option small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.taste-recipe-option:hover,.taste-recipe-option.active{background:var(--green2)}
+.taste-search-empty{margin:0!important;padding:14px;font-size:12px;color:var(--muted)}
+</style>
+
 <style id="little-kitchen-palate-theme">
 :root{
 --ink:#30494B;--muted:#65736B;--paper:#EAE0CC;--card:#FFFDF9;
@@ -119,6 +132,7 @@ const RATING=['','Hates it','Dislikes it','Neutral','Likes it','Loves it'];
 const PREF={ '-2':'Hates', '-1':'Dislikes', '0':'Neutral', '1':'Likes', '2':'Loves'};
 const DEFAULT={version:1,sims:[],recipes:[],history:[],mealPlans:{}};
 let state=load();let tab='taste', simChoice='', recipeChoice='', chosenSim='', chosenRecipe='', editingSim=false,editingRecipe=false,searchRecipes='',searchSims='',kindFilter='all',boardKind='all',lastOutcome=null;
+let tasteRecipeQuery='',tasteRecipeResultsOpen=false,tasteRecipeActiveIndex=-1;
 try{const remembered=localStorage.getItem(NAV_KEY);if(NAV_TABS.includes(remembered))tab=remembered}catch(e){}
 const $=sel=>document.querySelector(sel);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -222,12 +236,56 @@ function bar(score){return '<div class="scores" aria-label="'+esc(score)+' out o
 function tagnode(s,cls=''){return `<span class="tag ${cls}">${esc(pretty(s))}</span>`}
 function section(title,desc,buttons=''){return `<div class="section-head"><div><h2>${title}</h2><p>${desc}</p></div><div class="actions">${buttons}</div></div>`}
 function render(){try{localStorage.setItem(NAV_KEY,tab)}catch(e){}ensureSelection();$('.nav button.active')?.classList.remove('active');$(`[data-nav="${tab}"]`)?.classList.add('active');$('#main').innerHTML=({taste:renderTaste,sims:renderSims,recipes:renderRecipes,plan:()=>window.PalateMealPlanner.render(),history:renderHistory,data:renderData}[tab])();}
+// Search recipe names without resetting the selected recipe or any saved opinions.
+function matchingTasteRecipes(query){
+ const term=clean(query);
+ if(term.length<2)return [];
+ return state.recipes.filter(r=>clean(r.name).includes(term)).sort((a,b)=>{
+   const aStart=clean(a.name).startsWith(term),bStart=clean(b.name).startsWith(term);
+   return Number(bStart)-Number(aStart)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id);
+ });
+}
+function tasteRecipeOptions(matches){
+ if(!matches.length)return '<p class="taste-search-empty">No matching recipes. Try another name or spelling.</p>';
+ return `<div class="taste-search-count">${matches.length} matching ${matches.length===1?'recipe':'recipes'}</div>`+
+ matches.map((r,i)=>`<button type="button" class="taste-recipe-option ${i===tasteRecipeActiveIndex?'active':''}" role="option" id="taste-recipe-option-${i}" aria-selected="${i===tasteRecipeActiveIndex?'true':'false'}" tabindex="-1" data-action="choose-taste-recipe" data-id="${esc(r.id)}"><strong>${esc(r.name)}</strong><small>${esc([r.kitchenCreator||'',r.kitchenMeal||r.kind||''].filter(Boolean).join(' · '))}</small></button>`).join('');
+}
+function updateTasteRecipeSearch(){
+ const input=$('#taste-recipe-search'),list=$('#taste-recipe-results');
+ if(!input||!list)return;
+ const open=tasteRecipeResultsOpen&&clean(tasteRecipeQuery).length>=2;
+ list.hidden=!open;
+ input.setAttribute('aria-expanded',String(open));
+ if(!open){input.removeAttribute('aria-activedescendant');list.innerHTML='';return}
+ const matches=matchingTasteRecipes(tasteRecipeQuery);
+ if(tasteRecipeActiveIndex>=matches.length)tasteRecipeActiveIndex=-1;
+ list.innerHTML=tasteRecipeOptions(matches);
+ if(tasteRecipeActiveIndex>=0){
+  const option=list.querySelector('#taste-recipe-option-'+tasteRecipeActiveIndex);
+  input.setAttribute('aria-activedescendant',option.id);
+  option.scrollIntoView({block:'nearest'});
+ }else input.removeAttribute('aria-activedescendant');
+}
+function chooseTasteRecipe(id){
+ if(!state.recipes.some(r=>r.id===id))return;
+ chosenRecipe=id;
+ lastOutcome=null;
+ tasteRecipeQuery='';
+ tasteRecipeResultsOpen=false;
+ tasteRecipeActiveIndex=-1;
+ render();
+}
 function renderTaste(){let sim=state.sims.find(s=>s.id===chosenSim),recipe=state.recipes.find(r=>r.id===chosenRecipe),rated=sim&&recipe?pvals(sim).ratings[recipe.id]:null;
 let ready=!!sim&&!!recipe;
 return section('The first taste','Discover consistent, individual reactions to any food or drink, including custom recipes.')+
  (!state.sims.length||!state.recipes.length?`<div class="alert">To begin, add at least one Sim and one recipe. You can also load the optional demonstration data under <b>Data & help</b>.</div>`:'')+
- `<div class="grid2"><div class="card"><h3>Who is tasting?</h3><div class="field"><label for="taste-sim">Sim</label><select id="taste-sim" data-change="taste-sim">${opts(state.sims,chosenSim,'Add a Sim first')}</select></div><div class="field"><label for="taste-recipe">Recipe or drink</label><select id="taste-recipe" data-change="taste-recipe">${opts(state.recipes,chosenRecipe,'Add a recipe first')}</select></div>
- ${recipe?`<div class="tagline">${esc(recipe.kind||'Food')} · ${esc(recipe.name)}</div>${tagDetails(recipe)}`:''}
+ `<div class="grid2"><div class="card"><h3>Who is tasting?</h3><div class="field"><label for="taste-sim">Sim</label><select id="taste-sim" data-change="taste-sim">${opts(state.sims,chosenSim,'Add a Sim first')}</select></div><div class="field taste-recipe-picker">
+<label for="taste-recipe-search">Recipe or drink</label>
+<input id="taste-recipe-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="${tasteRecipeResultsOpen&&clean(tasteRecipeQuery).length>=2}" aria-controls="taste-recipe-results" autocomplete="off" placeholder="Search recipes by name…" value="${esc(tasteRecipeQuery)}" ${state.recipes.length?'':'disabled'}>
+<div id="taste-recipe-results" class="taste-recipe-results" role="listbox" aria-label="Matching recipes" ${tasteRecipeResultsOpen&&clean(tasteRecipeQuery).length>=2?'':'hidden'}>${tasteRecipeResultsOpen&&clean(tasteRecipeQuery).length>=2?tasteRecipeOptions(matchingTasteRecipes(tasteRecipeQuery)):''}</div>
+<span class="hint">Type at least 2 letters. Matching recipes will appear below.</span>
+</div>
+ ${recipe?`<div class="tagline">Selected: ${esc(recipe.name)} · ${esc(recipe.kind||'Food')}</div>${tagDetails(recipe)}`:''}
  <div class="separator"></div><button class="btn wide" data-action="taste" ${ready?'':'disabled'}>${rated?'Log another tasting':'Discover first taste'}</button>
  <p class="notice">Recipes themselves are never randomly selected. Only previously unknown tastes are discovered, once per Sim, and saved.</p></div>
  <div class="card"><h3>Personal verdict</h3>${!ready?`<div class="empty">Select a Sim and recipe to see their taste profile.</div>`:rated?showRating(sim,recipe,rated):`<div class="empty"><strong>Not yet tasted</strong>No saved opinion of ${esc(recipe.name)}. Discover their preferences through the first tasting.</div>`}
@@ -287,7 +345,9 @@ async function importJSON(file){try{let x=validateJSON(JSON.parse(await file.tex
 async function importCSV(file){try{let {added,skipped}=fromCSV(await file.text());render();toast(`Imported ${added} recipes. ${skipped} empty or duplicate rows skipped.`)}catch(e){alert('Could not import recipes: '+e.message)}}
 function demo(){const sampleSims=[{name:'Amelia Harper',notes:'Adventurous with spice, strongly dislikes avocado.',prefs:{ingredients:{avocado:-2,chicken:1},flavours:{spicy:2},textures:{crunchy:1}}},{name:'Daniel Brooks',notes:'Prefers comforting, creamy dishes.',prefs:{ingredients:{avocado:1,seafood:-1},textures:{creamy:2},flavours:{spicy:-1}}},{name:'Sophie Morgan',notes:'Seafood enthusiast; dislikes coconut.',prefs:{ingredients:{seafood:2,coconut:-2},flavours:{bitter:1},textures:{crispy:1}}}];const sampleRecipes=[['Avocado Toast','Food','avocado, egg, bread','avocado','savoury','creamy, crunchy','','breakfast'],['Thai Red Chicken Curry','Food','chicken, coconut','chicken, coconut','spicy','creamy','thai','curry'],['Seafood Risotto','Food','seafood, rice','seafood','savoury','creamy','italian','rice dish'],['Iced Caramel Coffee','Drink','coffee, milk','coffee','sweet, bitter','creamy','','coffee, cold drink'],['Mushroom Soup','Food','mushroom, cream','mushroom','savoury','creamy','','soup'],['Mango Smoothie','Drink','mango, yoghurt','mango','sweet','smooth, creamy','','smoothie']];let count=0;for(const x of sampleSims){if(state.sims.some(s=>s.name===x.name))continue;let s={id:uid(),name:x.name,notes:x.notes,prefs:x.prefs,ratings:{}};pvals(s);state.sims.push(s);count++}for(const a of sampleRecipes){if(state.recipes.some(r=>r.name===a[0]))continue;state.recipes.push({id:uid(),name:a[0],kind:a[1],ingredients:tags(a[2]),prominent:tags(a[3]),flavours:tags(a[4]),textures:tags(a[5]),cuisines:tags(a[6]),types:tags(a[7]),notes:'Illustrative demo recipe; edit or delete freely.'});count++}save();render();toast(count?`Added ${count} sample Sims and recipes.`:'Demo data was already present.')}
 // Main event handling, kept separate from dynamic markup.
-document.addEventListener('click',e=>{let nav=e.target.closest('[data-nav]');if(nav){tab=nav.dataset.nav;editingSim=false;editingRecipe=false;lastOutcome=null;render();return}let btn=e.target.closest('[data-action]');if(!btn)return;const action=btn.dataset.action;
+document.addEventListener('click',e=>{let nav=e.target.closest('[data-nav]');if(nav){tasteRecipeQuery='';tasteRecipeResultsOpen=false;tasteRecipeActiveIndex=-1;tab=nav.dataset.nav;editingSim=false;editingRecipe=false;lastOutcome=null;render();return}
+if(!e.target.closest('.taste-recipe-picker')&&tasteRecipeResultsOpen){tasteRecipeResultsOpen=false;updateTasteRecipeSearch()}
+let btn=e.target.closest('[data-action]');if(!btn)return;const action=btn.dataset.action;
 switch(action){
 case 'export-data':download('the-palate-backup-'+date()+'.json',JSON.stringify(state,null,2),'application/json');toast('Backup downloaded.');break;
 case 'export-recipes':exportRecipes();break;case 'export-history':exportHistory();break;
@@ -295,14 +355,15 @@ case 'template-csv':download('the-palate-template.csv',makeCSV([['name','kind','
 case 'import-csv-trigger':$('#csv-file')?.click();break;case 'import-json-trigger':$('#json-file')?.click();break;
 case 'demo':demo();break;case 'new-sim':editingSim='new';render();break;case 'cancel-sim':editingSim=false;render();break;
 case 'select-sim':simChoice=btn.dataset.id;editingSim=false;render();break;
-case 'board-to-taste':{let r=state.recipes.find(x=>x.id===btn.dataset.id),sim=bySim();if(!r||!sim)return;chosenSim=sim.id;chosenRecipe=r.id;tab='taste';lastOutcome=null;render();break}
+case 'board-to-taste':{let r=state.recipes.find(x=>x.id===btn.dataset.id),sim=bySim();if(!r||!sim)return;chosenSim=sim.id;chosenRecipe=r.id;tasteRecipeQuery='';tasteRecipeResultsOpen=false;tab='taste';lastOutcome=null;render();break}
 case 'toggle-recipe-fave':{let r=state.recipes.find(x=>x.id===btn.dataset.id),sim=tab==='sims'?bySim():state.sims.find(x=>x.id===chosenSim);if(!r||!sim)return;pvals(sim);if(!sim.ratings[r.id]||Number(sim.ratings[r.id].score)<4){toast('Only liked or loved recipes can be marked as favourites.');break}const next=!isFavouriteRecipe(sim,r);setFavouriteRecipe(sim,r,next);save();render();toast(next?'Added to personal favourites.':'Removed from favourites.');break}
 case 'toggle-food-fave':{let sim=bySim(),tag=clean(btn.dataset.tag);if(!sim||!tag)return;pvals(sim);if(Number(sim.prefs.ingredients[tag])<1){toast('Favourites must be ingredients this Sim likes or loves.');break}const a=sim.favourites.foods;sim.favourites.foods=a.includes(tag)?a.filter(x=>x!==tag):[...a,tag];save();render();toast(a.includes(tag)?'Removed favourite food.':'Added favourite food.');break}case 'edit-sim':case 'edit-selected-sim':if(action==='edit-selected-sim'){simChoice=chosenSim;tab='sims'}editingSim=true;render();break;
 case 'delete-sim':{let s=bySim();if(s&&confirm(`Delete ${s.name} and their saved preferences and ratings? Their historical taste records will remain.`)){state.sims=state.sims.filter(x=>x.id!==s.id);save();render();toast('Sim deleted.')}break}
 case 'new-recipe':editingRecipe='new';render();break;case 'cancel-recipe':editingRecipe=false;render();break;
 case 'select-recipe':recipeChoice=btn.dataset.id;editingRecipe=false;render();break;case 'edit-recipe':{let r=byRecipe();if(r?.kitchenRecipeId){if(window.parent===window){toast('Edit this recipe from Little Sim Kitchen’s Recipes tab.');break}window.parent.postMessage({type:'little-kitchen-edit-recipe',id:r.kitchenRecipeId},window.location.origin);break}editingRecipe=true;render();break;}
 case 'delete-recipe':{let r=byRecipe();if(r&&confirm(`Delete ${r.name}? Previous tasting history will remain, but this recipe and its saved opinions will be removed.`)){state.recipes=state.recipes.filter(x=>x.id!==r.id);for(let s of state.sims){delete pvals(s).ratings[r.id];setFavouriteRecipe(s,r,false)}save();render();toast('Recipe deleted.')}break}
-case 'test-recipe':chosenRecipe=recipeChoice;tab='taste';render();break;
+case 'choose-taste-recipe':chooseTasteRecipe(btn.dataset.id);break;
+case 'test-recipe':chosenRecipe=recipeChoice;tasteRecipeQuery='';tasteRecipeResultsOpen=false;tab='taste';render();break;
 case 'taste':doTaste();break;case 'recalculate':doTaste(true);break;
 case 'manual-rating':{let s=state.sims.find(x=>x.id===chosenSim),r=state.recipes.find(x=>x.id===chosenRecipe),score=Number($('#manual-rating')?.value);if(!s||!r||![1,2,3,4,5].includes(score)){toast('Choose a rating first.');break}let old=pvals(s).ratings[r.id];s.ratings[r.id]={score,source:'manual',reasons:old?.reasons||[],veto:false,time:new Date().toISOString()};if(score<4)setFavouriteRecipe(s,r,false);log(s,r,score,'Manual recipe exception');save();lastOutcome=null;render();toast('Personal recipe opinion saved.');break}
 case 'delete-pref':{let s=bySim(),k=btn.dataset.kind,t=btn.dataset.tag;if(s?.prefs?.[k]&&confirm(`Remove ${pretty(t)} from ${s.name}'s known preferences?`)){delete s.prefs[k][t];if(k==='ingredients')s.favourites.foods=s.favourites.foods.filter(x=>x!==t);save();render()}break}
@@ -312,8 +373,37 @@ document.addEventListener('submit',e=>{if(!['sim-form','recipe-form','pref-form'
 if(e.target.id==='sim-form'){let name=String(d.get('name')||'').trim();if(!name)return;let existing=editingSim==='new'?null:bySim();if(existing){existing.name=name;existing.notes=String(d.get('notes')||'')}else{let s={id:uid(),name,notes:String(d.get('notes')||''),prefs:{},ratings:{}};pvals(s);state.sims.push(s);simChoice=s.id;chosenSim=s.id}editingSim=false;save();render();toast('Sim saved.');return}
 if(e.target.id==='recipe-form'){let name=String(d.get('name')||'').trim();if(!name)return;let r=(editingRecipe==='new'?null:byRecipe())||{id:uid()};if(!r.kitchenRecipeId){r.name=name;r.kind=d.get('kind')==='Drink'?'Drink':'Food'}r.notes=String(d.get('notes')||'');for(const k of [...Object.keys(TYPES),'prominent']){if(r.kitchenRecipeId&&k==='ingredients')continue;r[k]=tags(d.get(k))}if(!state.recipes.some(x=>x.id===r.id)){state.recipes.push(r);chosenRecipe=r.id}recipeChoice=r.id;editingRecipe=false;save();render();toast('Taste details saved.');return}
 if(e.target.id==='pref-form'){let s=bySim();if(!s)return;let k=String(d.get('kind')),t=clean(d.get('tag')),v=Number(d.get('value'));if(!TYPES[k]||!t||![-2,-1,0,1,2].includes(v))return;pvals(s).prefs[k][t]=v;if(k==='ingredients'&&v<1)s.favourites.foods=s.favourites.foods.filter(x=>x!==t);save();render();toast(`Saved ${pretty(t)} preference.`);return}});
-document.addEventListener('change',async e=>{let t=e.target;if(t.id==='json-file'&&t.files?.[0]){await importJSON(t.files[0]);t.value='';return}if(t.id==='csv-file'&&t.files?.[0]){await importCSV(t.files[0]);t.value='';return}let a=t.dataset.change;if(!a)return;switch(a){case 'taste-sim':chosenSim=t.value;lastOutcome=null;render();break;case 'taste-recipe':chosenRecipe=t.value;lastOutcome=null;render();break;case 'board-kind':boardKind=t.value;render();break;case 'kind-filter':kindFilter=t.value;render();break;case 'pref-edit':{let s=bySim(),k=t.dataset.kind,tag=t.dataset.tag;if(s?.prefs?.[k]&&Object.hasOwn(s.prefs[k],tag)){s.prefs[k][tag]=Number(t.value);if(k==='ingredients'&&Number(t.value)<1)s.favourites.foods=s.favourites.foods.filter(x=>x!==tag);save();render();toast('Preference updated.')}break}}});
-document.addEventListener('input',e=>{const a=e.target.dataset.input;if(!a)return;const caret=e.target.selectionStart;const id=e.target.id;if(a==='recipe-search')searchRecipes=e.target.value;if(a==='sim-search')searchSims=e.target.value;render();let f=$('#'+id);if(f){f.focus();f.setSelectionRange(caret,caret)}});
+document.addEventListener('change',async e=>{let t=e.target;if(t.id==='json-file'&&t.files?.[0]){await importJSON(t.files[0]);t.value='';return}if(t.id==='csv-file'&&t.files?.[0]){await importCSV(t.files[0]);t.value='';return}let a=t.dataset.change;if(!a)return;switch(a){case 'taste-sim':chosenSim=t.value;lastOutcome=null;render();break;case 'board-kind':boardKind=t.value;render();break;case 'kind-filter':kindFilter=t.value;render();break;case 'pref-edit':{let s=bySim(),k=t.dataset.kind,tag=t.dataset.tag;if(s?.prefs?.[k]&&Object.hasOwn(s.prefs[k],tag)){s.prefs[k][tag]=Number(t.value);if(k==='ingredients'&&Number(t.value)<1)s.favourites.foods=s.favourites.foods.filter(x=>x!==tag);save();render();toast('Preference updated.')}break}}});
+document.addEventListener('input',e=>{
+ if(e.target.id==='taste-recipe-search'){
+   tasteRecipeQuery=e.target.value;tasteRecipeResultsOpen=clean(tasteRecipeQuery).length>=2;tasteRecipeActiveIndex=-1;
+   updateTasteRecipeSearch();return;
+ }
+ const a=e.target.dataset.input;if(!a)return;const caret=e.target.selectionStart;const id=e.target.id;
+ if(a==='recipe-search')searchRecipes=e.target.value;
+ if(a==='sim-search')searchSims=e.target.value;
+ render();let f=$('#'+id);if(f){f.focus();f.setSelectionRange(caret,caret)}
+});
+document.addEventListener('focusin',e=>{
+ if(e.target.id==='taste-recipe-search'&&clean(tasteRecipeQuery).length>=2){
+  tasteRecipeResultsOpen=true;updateTasteRecipeSearch();
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.id!=='taste-recipe-search')return;
+ const matches=matchingTasteRecipes(tasteRecipeQuery);
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&matches.length){
+  e.preventDefault();tasteRecipeResultsOpen=true;
+  tasteRecipeActiveIndex=e.key==='ArrowDown'
+   ?(tasteRecipeActiveIndex+1)%matches.length
+   :(tasteRecipeActiveIndex<0?matches.length-1:(tasteRecipeActiveIndex-1+matches.length)%matches.length);
+  updateTasteRecipeSearch();
+ }else if(e.key==='Enter'&&tasteRecipeResultsOpen&&matches.length){
+  e.preventDefault();chooseTasteRecipe(matches[tasteRecipeActiveIndex>=0?tasteRecipeActiveIndex:0].id);
+ }else if(e.key==='Escape'&&tasteRecipeResultsOpen){
+  e.preventDefault();tasteRecipeResultsOpen=false;tasteRecipeActiveIndex=-1;updateTasteRecipeSearch();
+ }
+});
 window.addEventListener('storage',e=>{if(e.key===KITCHEN_KEY){syncKitchenRecipes();render()}});
 window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==window.location.origin||e.data?.type!=='little-kitchen-sync')return;syncKitchenRecipes();render()});
 // Bridge for the weekly planner. It uses the Palate's existing Sim and recipe data.
