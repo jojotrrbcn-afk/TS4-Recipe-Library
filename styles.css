@@ -48,3 +48,9 @@
 .form-section-heading span{display:block;margin-top:5px;color:var(--muted);font-size:11px;font-weight:400}
 .recipe-dialog .field-hint{margin:5px 1px 0;color:var(--muted);font-size:11px;line-height:1.55}
 .recipe-dialog{width:min(95vw,650px)}
+
+/* BitLife Challenges shares the Kitchen's tab system and theme. */
+#challengesView[hidden]{display:none!important}
+.challenge-host{padding-top:28px}
+.challenge-frame{display:block;min-height:760px;height:960px;background:transparent}
+@media(max-width:720px){.app-tabs{flex-wrap:wrap}.app-tab{flex:1 1 140px}.challenge-host{padding-top:20px}}
