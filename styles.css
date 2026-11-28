@@ -41,3 +41,10 @@
 .palate-migration p{margin:10px 0 0}
 .palate-frame{display:block;width:100%;border:0;background:transparent;min-height:640px;height:930px}
 @media(max-width:720px){.palate-tools{display:block}.palate-tools button{width:100%;margin-bottom:12px}.app-tab{flex:1;padding:11px 10px}.palate-host{padding-top:25px}}
+
+/* Unified Kitchen and Palate recipe form */
+.form-section-heading{margin:18px 0 15px;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:14px;font-weight:750;color:var(--darkolive)}
+.form-section-heading:first-child{margin-top:3px}
+.form-section-heading span{display:block;margin-top:5px;color:var(--muted);font-size:11px;font-weight:400}
+.recipe-dialog .field-hint{margin:5px 1px 0;color:var(--muted);font-size:11px;line-height:1.55}
+.recipe-dialog{width:min(95vw,650px)}
