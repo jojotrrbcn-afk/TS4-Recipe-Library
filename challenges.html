@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BitLife Challenges · Little Sim Kitchen</title>
+<style>
+:root{--ink:#30494B;--muted:#65736B;--paper:#EAE0CC;--card:#FFFDF9;--olive:#4D6A6D;--sage:#798478;--line:#D4C7B2;--rose:#C9ADA1;--soft:#EEF0E8}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--ink);font:14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.shell{max-width:1250px;margin:auto;padding:4px 2px 24px}
+h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.2}
+.top{margin-bottom:21px}.eyebrow{color:var(--sage);font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+.top h1{font-size:clamp(31px,4vw,46px);margin:0 0 8px}.top h1 em{color:var(--olive)}
+.top p{color:var(--muted);max-width:780px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:20px 0}
+.stat{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:15px}
+.stat strong{display:block;font:normal 29px Georgia,serif;line-height:1.2}.stat span{font-size:12px;color:var(--muted)}
+.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.btn{border:1px solid var(--olive);border-radius:9px;padding:10px 15px;min-height:40px;background:var(--olive);color:#fff;font-weight:650;font-size:12px}
+.btn:hover{filter:brightness(1.06)}
+.btn.secondary{background:var(--card);color:var(--olive);border-color:var(--line)}
+.btn.ghost{background:transparent;color:var(--olive);border-color:transparent}
+.btn.danger{background:#fff8f3;color:#925f51;border-color:#e4c9be}
+.btn.small{padding:7px 11px;min-height:33px}
+.layout{display:grid;grid-template-columns:minmax(260px,.95fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.stack{display:grid;gap:16px}
+.card{border:1px solid var(--line);border-radius:15px;background:var(--card);padding:20px;min-width:0}
+.card h2{font-size:23px;margin-bottom:8px}
+.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.field{display:grid;gap:5px}
+.field label{font-size:12px;font-weight:750}.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:10px 12px;width:100%;min-width:0}
+.field textarea{resize:vertical;min-height:100px;line-height:1.55}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.list{display:grid;gap:7px;max-height:650px;overflow-y:auto;margin:12px -4px 0;padding:1px 4px}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:center;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 11px;width:100%}
+.item:hover,.item.active{background:var(--soft);border-color:var(--sage)}.item.active{box-shadow:inset 3px 0 0 var(--olive)}
+.item strong{display:block;font-size:12px;line-height:1.45}.item small{font-size:11px;color:var(--muted)}
+.tag{font-size:10px;border-radius:100px;background:#edf0e9;color:var(--olive);padding:4px 8px;white-space:nowrap}
+.tag.completed{background:#e0eadf;color:#426347}.tag.started{background:#e4e5d7;color:#3c625f}.tag.skipped{background:#f3e6dd;color:#866456}
+.count{font-size:11px;margin:12px 0 0;color:var(--muted)}
+.detail h2{font-size:30px}.detail .field{margin-top:15px}
+.notice{background:#f3f2ea;border:1px solid #e6dfd2;border-radius:10px;padding:12px 14px;color:var(--muted);font-size:12px;margin:15px 0}
+.notice a,.sources a{color:var(--olive)}
+.sources{font-size:11px;color:var(--muted);margin:12px 0 0;line-height:1.75}
+.sources a{display:inline-block;margin-right:12px}
+.empty{padding:20px;text-align:center;border:1px dashed var(--line);border-radius:9px;color:var(--muted)}
+#toast{position:fixed;bottom:18px;right:18px;max-width:min(380px,90vw);color:#fff;background:var(--olive);border-radius:10px;padding:11px 16px;display:none;box-shadow:0 7px 24px #30494b30;font-size:12px;z-index:10}
+#toast.show{display:block}
+.hidden{display:none!important}
+@media(max-width:790px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}.list{max-height:380px}}
+@media(max-width:440px){.filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <p class="eyebrow">Little Sim Kitchen · The Sims 4 story generator</p>
+    <h1>BitLife <em>Challenges.</em></h1>
+    <p>A fresh storyline for a fresh Sims save. Find or randomise a challenge, mark what you've already played, and record how you'll adapt it to The Sims 4.</p>
+  </header>
+  <div class="stats" aria-label="Challenge progress">
+    <div class="stat"><strong id="totalCount">0</strong><span>in the archive</span></div>
+    <div class="stat"><strong id="unplayedCount">0</strong><span>unplayed</span></div>
+    <div class="stat"><strong id="startedCount">0</strong><span>in progress</span></div>
+    <div class="stat"><strong id="completedCount">0</strong><span>completed</span></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn" type="button" id="randomPick">✦ Randomise my next challenge</button>
+    <div class="buttons">
+      <button class="btn secondary small" type="button" id="copyAll">Copy all for Perchance</button>
+      <button class="btn secondary small" type="button" id="copyUnplayed">Copy unplayed</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="stack">
+      <section class="card" aria-label="BitLife challenge archive">
+        <div class="field"><label for="search">Search challenge names</label><input type="search" id="search" placeholder="e.g. Gatsby…" autocomplete="off"></div>
+        <div class="filters">
+          <div class="field"><label for="statusFilter">Progress</label>
+            <select id="statusFilter"><option value="all">All statuses</option><option value="unplayed">Unplayed</option><option value="started">In progress</option><option value="completed">Completed</option><option value="skipped">Skipped</option></select>
+          </div>
+          <div class="field"><label for="yearFilter">Original release year</label>
+            <select id="yearFilter"><option value="all">All years</option><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="custom">Your additions</option></select>
+          </div>
+        </div>
+        <p class="count" id="listCount"></p>
+        <div class="list" id="challengeList"></div>
+        <button class="btn secondary small hidden" id="showMore" type="button" style="margin-top:12px">Show more</button>
+      </section>
+      <section class="card">
+        <h2>Add challenge names</h2>
+        <p class="muted" style="font-size:12px">Paste one per line. Existing names are automatically skipped. Additions are saved in this browser.</p>
+        <div class="field"><label for="customNames">Challenge names</label><textarea id="customNames" rows="4" placeholder="My Legacy Challenge&#10;Another BitLife Challenge"></textarea></div>
+        <div class="buttons" style="margin-top:11px"><button id="addCustom" class="btn secondary small" type="button">Add to library</button></div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card detail" id="detail" aria-label="Selected challenge"></section>
+      <section class="card">
+        <h2>Back up your challenge progress</h2>
+        <p class="muted" style="font-size:12px">Completed challenges, personal additions and Sims 4 adaptations are stored on this device, separately from recipes and The Palate.</p>
+        <div class="buttons">
+          <button class="btn secondary small" id="export" type="button">Export backup</button>
+          <button class="btn secondary small" id="importBtn" type="button">Restore backup</button>
+          <input class="hidden" id="importFile" type="file" accept=".json,application/json">
+        </div>
+        <div class="sources">Sources:
+          <a href="https://bitlife-life-simulator.fandom.com/wiki/Challenges" target="_blank" rel="noopener noreferrer">BitLife Wiki challenge archive</a>
+          <a href="https://progameguides.com/bitlife/all-past-challenges-and-requirements-in-bitlife/" target="_blank" rel="noopener noreferrer">Historical list</a>
+        </div>
+        <p class="tiny">A curated, deduplicated list, not a complete or live record of every challenge. Challenges can be re-released, and the source wiki is community-maintained.</p>
+      </section>
+    </div>
+  </div>
+</div>
+<div role="status" aria-live="polite" id="toast"></div>
+<script src="./challenge-data.js?v=bitlife-archive-20261128-2"></script>
+<script src="./challenges-app.js?v=bitlife-archive-20261128-1"></script>
+<script>
+(()=>{if(window.parent===window)return;let last=0;function send(){const root=document.querySelector('.shell');if(!root)return;const height=Math.ceil(root.getBoundingClientRect().height+35);if(height!==last){last=height;window.parent.postMessage({type:'little-kitchen-challenges-height',height},window.location.origin)}}if(typeof ResizeObserver==='function')new ResizeObserver(send).observe(document.querySelector('.shell'));window.addEventListener('load',send);window.addEventListener('resize',send);send()})();
+</script>
+</body>
+</html>
