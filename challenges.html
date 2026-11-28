@@ -60,7 +60,7 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-
   <header class="top">
     <p class="eyebrow">Little Sim Kitchen · The Sims 4 story generator</p>
     <h1>BitLife <em>Challenges.</em></h1>
-    <p>A fresh storyline for a fresh Sims save. Find or randomise a challenge, mark what you've already played, and record how you'll adapt it to The Sims 4.</p>
+    <p>A fresh storyline for a fresh Sims save. Browse 283 distinct challenges from the consolidated list through March 2026, track what you've played, and adapt the rules to The Sims 4.</p>
   </header>
   <div class="stats" aria-label="Challenge progress">
     <div class="stat"><strong id="totalCount">0</strong><span>in the archive</span></div>
@@ -112,13 +112,13 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-
           <a href="https://bitlife-life-simulator.fandom.com/wiki/Challenges" target="_blank" rel="noopener noreferrer">BitLife Wiki challenge archive</a>
           <a href="https://progameguides.com/bitlife/all-past-challenges-and-requirements-in-bitlife/" target="_blank" rel="noopener noreferrer">Historical list</a>
         </div>
-        <p class="tiny">A curated, deduplicated list, not a complete or live record of every challenge. Challenges can be re-released, and the source wiki is community-maintained.</p>
+        <p class="tiny">Baseline: 283 distinct titles through March 2026 from the consolidated list. Later 2026 releases are not yet verified. Reruns count once; this is not a live BitLife feed.</p>
       </section>
     </div>
   </div>
 </div>
 <div role="status" aria-live="polite" id="toast"></div>
-<script src="./challenge-data.js?v=bitlife-archive-20261128-2"></script>
+<script src="./challenge-data.js?v=bitlife-283-20261128-1"></script>
 <script src="./challenges-app.js?v=bitlife-archive-20261128-1"></script>
 <script>
 (()=>{if(window.parent===window)return;let last=0;function send(){const root=document.querySelector('.shell');if(!root)return;const height=Math.ceil(root.getBoundingClientRect().height+35);if(height!==last){last=height;window.parent.postMessage({type:'little-kitchen-challenges-height',height},window.location.origin)}}if(typeof ResizeObserver==='function')new ResizeObserver(send).observe(document.querySelector('.shell'));window.addEventListener('load',send);window.addEventListener('resize',send);send()})();
