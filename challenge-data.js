@@ -22,7 +22,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "april-fools-challenge",
-    "name": "April Fools Challenge",
+    "name": "April Fools' Challenge",
     "year": 2020
   },
   {
@@ -202,7 +202,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "bitlife-birthday-challenge",
-    "name": "BitLife Birthday Challenge",
+    "name": "Bitlife Birthday Challenge",
     "year": 2021
   },
   {
@@ -477,7 +477,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "creeper-by-the-dozen-challenge",
-    "name": "Creeper by the Dozen Challenge",
+    "name": "Creeper By The Dozen Challenge",
     "year": 2022
   },
   {
@@ -507,12 +507,12 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "full-time-part-time-challenge",
-    "name": "Full Time Part Time Challenge",
+    "name": "Full-Time, Part-Time Challenge",
     "year": 2022
   },
   {
     "id": "generous-boss-challenge",
-    "name": "Generous Boss Challenge",
+    "name": "Generous Bo$ Challenge",
     "year": 2022
   },
   {
@@ -547,12 +547,12 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "jekyll-and-hyde-challenge",
-    "name": "Jekyll and Hyde Challenge",
+    "name": "Jekyll & Hyde Challenge",
     "year": 2022
   },
   {
     "id": "judy-the-judge-challenge",
-    "name": "Judy the Judge Challenge",
+    "name": "Judy The Judge Challenge",
     "year": 2022
   },
   {
@@ -582,7 +582,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "murder-on-the-dancefloor-challenge",
-    "name": "Murder on the Dancefloor Challenge",
+    "name": "Murder On The Dancefloor Challenge",
     "year": 2022
   },
   {
@@ -622,12 +622,12 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "ranklife-challenge",
-    "name": "RankLife Challenge",
+    "name": "rankLife Challenge",
     "year": 2022
   },
   {
     "id": "riches-to-rags-challenge",
-    "name": "Riches to Rags Challenge",
+    "name": "Riches To Rags Challenge",
     "year": 2022
   },
   {
@@ -652,7 +652,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "snake-in-the-grass-challenge",
-    "name": "Snake in the Grass Challenge",
+    "name": "Snake In The Grass Challenge",
     "year": 2022
   },
   {
@@ -677,7 +677,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "under-the-sea-challenge",
-    "name": "Under the Sea Challenge",
+    "name": "Under The Sea Challenge",
     "year": 2022
   },
   {
@@ -687,7 +687,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "wheelin-and-dealin-challenge",
-    "name": "Wheelin' and Dealin' Challenge",
+    "name": "Wheelin' & Dealin' Challenge",
     "year": 2022
   },
   {
@@ -702,7 +702,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "tis-giving-challenge",
-    "name": "'Tis Giving Challenge",
+    "name": "’Tis Giving Challenge",
     "year": 2023
   },
   {
@@ -722,7 +722,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "around-the-block-challenge",
-    "name": "Around the Block Challenge",
+    "name": "Around The Block Challenge",
     "year": 2023
   },
   {
@@ -797,7 +797,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "good-cop-bad-cop-challenge",
-    "name": "Good Cop Bad Cop Challenge",
+    "name": "Good Cop, Bad Cop Challenge",
     "year": 2023
   },
   {
@@ -812,7 +812,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "hell-s-kitchen-challenge",
-    "name": "Hell's Kitchen Challenge",
+    "name": "Hells Kitchen Challenge",
     "year": 2023
   },
   {
@@ -857,7 +857,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "neighborhood-watch-challenge",
-    "name": "Neighborhood Watch Challenge",
+    "name": "Neighbourhood Watch Challenge",
     "year": 2023
   },
   {
@@ -912,7 +912,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "she-s-so-lucky-challenge",
-    "name": "She's So Lucky Challenge",
+    "name": "She’s So Lucky Challenge",
     "year": 2023
   },
   {
@@ -1007,7 +1007,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "ex-soldier-challenge",
-    "name": "Ex-Soldier Challenge",
+    "name": "Ex-SOLDIER Challenge",
     "year": 2024
   },
   {
@@ -1032,7 +1032,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "it-s-giving-tree-challenge",
-    "name": "It's Giving Tree Challenge",
+    "name": "It’s Giving Tree Challenge",
     "year": 2024
   },
   {
@@ -1057,7 +1057,7 @@ window.BITLIFE_CHALLENGE_SEED = [
   },
   {
     "id": "love-is-love-challenge",
-    "name": "Love is Love Challenge",
+    "name": "Love Is Love Challenge",
     "year": 2024
   },
   {
