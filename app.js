@@ -558,12 +558,12 @@
     try {
       const data = JSON.parse(await file.text());
       if (!data || !Array.isArray(data.recipes) || data.format !== 'little-sim-kitchen' || data.version !== 1) {
-        throw new Error('Not a Little Sim Kitchen backup');
+        throw new Error('Not a Simscapades backup');
       }
       if (data.recipes.length > 15000) throw new Error('Too many entries');
       imported = data.recipes.map(normaliseRecipe).filter(Boolean);
     } catch (_) {
-      alert('This file does not look like a valid Little Sim Kitchen JSON backup. Nothing was imported.');
+      alert('This file does not look like a valid Simscapades JSON backup. Nothing was imported.');
       return;
     }
     if (!imported.length) {
