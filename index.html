@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#EAE0CC">
   <meta name="description" content="Your personal The Sims 4 CC recipe library. Add recipes by hand and let the randomiser choose what to cook.">
-  <title>Little Sim Kitchen | Recipe Library</title>
+  <title>Simscapades | The Sims 4 Companion</title>
   <link rel="stylesheet" href="./styles.css?v=bitlife-challenges-20261128-1">
-  <script src="./app.js?v=bitlife-challenges-20261128-1" defer></script>
+  <script src="./app.js?v=simscapades-20261130-1" defer></script>
 </head>
 <body>
   <div class="site-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Little Sim Kitchen home">
+      <a class="brand" href="./" aria-label="Simscapades home">
         <span class="brand-icon" aria-hidden="true">✳</span>
-        <span class="brand-copy"><strong>little sim kitchen</strong><small>THE RECIPE LIBRARY</small></span>
+        <span class="brand-copy"><strong>Simscapades</strong><small>THE SIMS 4 COMPANION</small></span>
       </a>
       <div class="header-tools">
         <button id="exportBtn" class="button button-subtle" type="button" title="Save a backup of your recipes"><span aria-hidden="true">↧</span> Export backup</button>
@@ -22,7 +22,7 @@
         <input id="importFile" type="file" accept=".json,application/json" class="visually-hidden">
       </div>
     </header>
-    <nav class="app-tabs" role="tablist" aria-label="Little Sim Kitchen sections">
+    <nav class="app-tabs" role="tablist" aria-label="Simscapades sections">
       <button id="mainTabRecipes" class="app-tab active" role="tab" type="button" aria-selected="true" aria-controls="recipesView">✿ Recipes</button>
       <button id="mainTabPalate" class="app-tab" role="tab" type="button" aria-selected="false" aria-controls="palateView">♡ The Palate</button>
       <button id="mainTabChallenges" class="app-tab" role="tab" type="button" aria-selected="false" aria-controls="challengesView">✦ BitLife Challenges</button>
@@ -122,14 +122,14 @@
           <summary>Already have Sims and taste history in the downloaded The Palate app?</summary>
           <p>Open your original <strong>The_Palate_TS4_v2.html</strong>, click <strong>Back up</strong> and save its JSON file. Here, open <strong>Data &amp; help → Restore a backup (.json)</strong> in The Palate below. Your existing local-file data cannot transfer automatically to this website. Import your old backup <em>before</em> adding new Palate data, because restore replaces Palate's current data.</p>
         </details>
-        <iframe id="palateFrame" class="palate-frame" src="./palate.html?v=paired-drinks-20261128-1" title="The Palate taste-testing and Sim profiles" loading="lazy"></iframe>
+        <iframe id="palateFrame" class="palate-frame" src="./palate.html?v=simscapades-20261130-1" title="The Palate taste-testing and Sim profiles" loading="lazy"></iframe>
       </section>
       <section id="challengesView" class="palate-host challenge-host" role="tabpanel" aria-labelledby="mainTabChallenges" hidden>
-        <iframe id="challengesFrame" class="palate-frame challenge-frame" src="./challenges.html?v=exact-user-283-20261128-3" title="BitLife Challenges for Sims 4 story randomising" loading="lazy"></iframe>
+        <iframe id="challengesFrame" class="palate-frame challenge-frame" src="./challenges.html?v=simscapades-20261130-1" title="BitLife Challenges for Sims 4 story randomising" loading="lazy"></iframe>
       </section>
     </main>
     <footer class="site-footer">
-      <div><strong>little sim kitchen</strong><span> · A home for your favourite CC recipes.</span></div>
+      <div><strong>Simscapades</strong><span> · Your recipes, Sims and storylines.</span></div>
       <p>Recipes are stored in <strong>this browser on this device</strong>. Export backups regularly, especially before clearing browser data.</p>
     </footer>
   </div>
@@ -141,7 +141,7 @@
         <button id="closeDialog" class="icon-button" type="button" aria-label="Close dialog">×</button>
       </div>
       <div class="dialog-content">
-        <div class="form-section-heading">Recipe details <span>Used by Little Sim Kitchen</span></div>
+        <div class="form-section-heading">Recipe details <span>Used by Simscapades</span></div>
         <div class="field"><label for="recipeName">Recipe name <span class="required">*</span></label><input id="recipeName" name="name" required maxlength="150" placeholder="e.g. Strawberry waffles" autocomplete="off"></div>
         <div class="field-row">
           <div class="field"><label for="recipeMeal">Meal category</label><select id="recipeMeal" name="meal"></select></div>
