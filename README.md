@@ -1,10 +1,10 @@
-# Little Sim Kitchen · TS4 Recipe Library
+# Simscapades · TS4 Recipe Library
 
 A lightweight, manually maintained recipe library and randomiser for The Sims 4 custom food recipes.
 
 ## The Palate integration
 
-Use the two tabs at the top: **Recipes** for the existing Little Sim Kitchen collection and randomiser, or **The Palate** for the complete uploaded v2 taste journal (Sim profiles, preferences, favourites, taste tests, and the four-column recipe board).
+Use the tabs at the top: **Recipes** for the existing Simscapades collection and randomiser, or **The Palate** for the complete uploaded v2 taste journal (Sim profiles, preferences, favourites, taste tests, and the four-column recipe board).
 
 The **Recipes tab is the master collection.** The Palate automatically reflects Kitchen recipe names, ingredients, meal category and creator information when the page loads or the collection changes. No double entry or copy button is needed. Within The Palate, **Taste details** lets you add prominent ingredients, flavours, textures, cuisines and food-type tags. These extra tags and each Sim's preferences, recipe ratings, favourites and taste history remain separately saved. Recipes added in earlier Palate versions are preserved, and unambiguous name matches are linked to Kitchen recipes without discarding their taste tags or opinions. Removing a Kitchen recipe removes it from active Palate selections but retains prior taste history and ratings for possible restoration. The sync works in one direction for core recipe fields; continue editing recipe names, ingredients and categories in the main Recipes tab.
 
@@ -57,3 +57,6 @@ There is no Patreon scraping or automatic importing in this first version. Any f
 - `app.js`: recipe library, local saving, randomiser, and backup/restore.
 
 All three files are plain HTML, CSS and JavaScript. No build steps, dependencies, secrets, or subscriptions are required.
+
+### BitLife challenges
+Use the Assigned Sim selector to link a challenge to an existing Sim in The Palate. Each challenge has one optional Sim link; one Sim can have multiple challenges. The Sim profile shows challenge names and statuses. Challenge backups include links; keep a Palate backup too. Existing browser storage keys and the website address remain unchanged.
