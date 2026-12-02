@@ -592,18 +592,21 @@
 
   function showMainTab(next) {
     const palate = next === 'palate', challenges = next === 'challenges';
-    const recipesTab = !palate && !challenges;
+    const relationships = next === 'relationships';
+    const recipesTab = !palate && !challenges && !relationships;
     $('recipesView').hidden = !recipesTab;
     $('palateView').hidden = !palate;
     $('challengesView').hidden = !challenges;
+    if ($('relationshipsView')) $('relationshipsView').hidden = !relationships;
     for (const [tab,active] of [
-      ['mainTabRecipes',recipesTab],['mainTabPalate',palate],['mainTabChallenges',challenges]
+      ['mainTabRecipes',recipesTab],['mainTabPalate',palate],['mainTabChallenges',challenges], ...( $('mainTabRelationships') ? [['mainTabRelationships',relationships]] : [])
     ]) {
       $(tab).classList.toggle('active',active);
       $(tab).setAttribute('aria-selected',String(active));
     }
-    try { localStorage.setItem(MAIN_TAB_KEY, challenges ? 'challenges' : palate ? 'palate' : 'recipes'); } catch (_) {}
+    try { localStorage.setItem(MAIN_TAB_KEY, relationships ? 'relationships' : challenges ? 'challenges' : palate ? 'palate' : 'recipes'); } catch (_) {}
     if (palate) requestPalateSync();
+    if (relationships) $('relationshipsFrame')?.contentWindow?.postMessage({type:'simscapades-relationships-open'},location.origin);
   }
 
   function requestPalateSync() {
@@ -617,8 +620,11 @@
     $('mainTabRecipes').addEventListener('click', () => showMainTab('recipes'));
     $('mainTabPalate').addEventListener('click', () => showMainTab('palate'));
     $('mainTabChallenges').addEventListener('click', () => showMainTab('challenges'));
+    $('mainTabRelationships')?.addEventListener('click', () => showMainTab('relationships'));
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin || !event.data) return;
+      const relFrame = $('relationshipsFrame');
+      if (relFrame && event.source === relFrame.contentWindow && event.data.type === 'simscapades-relationships-height') { const h=Number(event.data.height); if(Number.isFinite(h)) relFrame.style.height=Math.max(640,Math.min(30000,h))+'px'; return; }
       const challengeFrame = $('challengesFrame');
       if (challengeFrame && event.source === challengeFrame.contentWindow &&
           event.data.type === 'little-kitchen-challenges-height') {
@@ -628,6 +634,7 @@
       }
       const iframe = $('palateFrame');
       if (event.source !== iframe.contentWindow) return;
+      if(event.data.type==='simscapades-relationship-select' && Array.isArray(event.data.ids) && relFrame){showMainTab('relationships');const send=()=>relFrame.contentWindow.postMessage({type:'simscapades-relationships-open',ids:event.data.ids},location.origin);send();relFrame.addEventListener('load',send,{once:true});return;}
       if (!event.data) return;
       if (event.data.type === 'little-kitchen-edit-recipe' && typeof event.data.id === 'string') {
         const recipe = recipes.find(item => item.id === event.data.id);
@@ -639,7 +646,7 @@
       if (!Number.isFinite(height)) return;
       iframe.style.height = Math.max(640, Math.min(30000, height)) + 'px';
     });
-    const tabs = [$('mainTabRecipes'), $('mainTabPalate'), $('mainTabChallenges')];
+    const tabs = [$('mainTabRecipes'), $('mainTabPalate'), $('mainTabChallenges'), $('mainTabRelationships')].filter(Boolean);
     tabs.forEach((button, index) => button.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
       event.preventDefault();
@@ -666,7 +673,7 @@
     let lastMainTab = 'recipes';
     try {
       const remembered = localStorage.getItem(MAIN_TAB_KEY);
-      if (remembered === 'palate' || remembered === 'challenges') lastMainTab = remembered;
+      if (remembered === 'palate' || remembered === 'challenges' || (remembered === 'relationships' && $('relationshipsView'))) lastMainTab = remembered;
     } catch (_) {}
     showMainTab(lastMainTab);
     $('addBtn').addEventListener('click', () => openForm(null));
