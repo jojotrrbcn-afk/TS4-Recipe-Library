@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Names · Simscapades</title>
+<link rel="stylesheet" href="./styles.css">
+<style>
+body{background:transparent;min-width:0}
+.names-shell{max-width:1100px;margin:0 auto;padding:4px 0 20px}
+.names-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 24px}
+.names-hero .eyebrow{margin-bottom:8px}.names-hero h1{font-size:clamp(36px,5vw,52px);margin:0 0 8px;letter-spacing:-1.6px}
+.names-hero p:last-child{color:var(--muted);font-size:14px;line-height:1.6;margin:0;max-width:660px}
+.names-icon{border:1px solid var(--line);background:#f9f4eb;color:#8f9a82;border-radius:50%;height:83px;width:83px;flex:0 0 83px;display:grid;place-items:center;font-size:42px}
+.names-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:18px;align-items:start}
+.names-shell .panel{padding:23px;margin-bottom:18px;min-width:0}.names-shell h2{font-size:26px;margin:5px 0 12px}.names-shell h3{font-size:17px;margin:0 0 10px}
+.names-shell .field{margin-bottom:13px}.names-shell .field label{font-size:12px;margin-bottom:6px}
+.names-shell .field input,.names-shell .field textarea,.names-shell .field select{font-size:14px;min-width:0}
+.names-shell .field-row{gap:12px}.names-shell .section-kicker{margin-bottom:7px}.names-shell .hint{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0 8px}
+.names-shell .button{white-space:normal;text-align:center}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.full{width:100%}
+.notice{padding:12px 14px;background:#f4efe5;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+.notice:empty{display:none}.notice.error{color:#963b33;background:#fbeee8}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tag-add{display:flex;gap:6px}.tag-add input{flex:1;min-width:0}
+.chip-button,.tag-picked{border:1px solid #d5ccb9;border-radius:99px;background:#f7f3eb;color:var(--ink);font-size:12px;padding:7px 10px;line-height:1.2}
+.chip-button:hover{background:#e4e5d7}.tag-picked{display:inline-flex;gap:6px;align-items:center;background:#e4e5d7}.tag-picked button{border:0;background:transparent;color:var(--ink);font-size:16px;padding:0 2px;line-height:1}
+.tag-suggestions{max-height:120px;overflow:auto;padding:3px}
+.verdict{white-space:nowrap;display:inline-flex;padding:5px 9px;border-radius:999px;font-size:12px;line-height:1.2;font-weight:700}
+.verdict.love{background:#dcebdc;color:#245d42}.verdict.like{background:#e7edda;color:#476839}.verdict.undecided{background:#f4e9ce;color:#806428}.verdict.dislike{background:#f2dfd2;color:#8c5036}.verdict.hate{background:#f4d9d9;color:#9d343f}
+.reaction-card{padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8f5ee;margin-top:10px}
+.reaction-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.reaction-top strong{font-size:16px}.reaction-top .verdict{font-size:16px;padding:6px 13px}
+.reaction-details{margin-top:11px}.reaction-details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ink)}
+.detail-row{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #e6dfd2;font-size:12px;overflow-wrap:anywhere}
+.detail-row:last-child{border:0}.detail-row small{display:block;color:var(--muted)}.detail-row .verdict{flex:none}
+.result-heading{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.result-heading h2{overflow-wrap:anywhere}
+.name-history{display:grid;gap:8px}.name-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e6dfd2}.name-row:last-child{border:none}
+.name-row>div:first-child{min-width:0;overflow-wrap:anywhere}.name-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.name-row .button{padding:5px 9px;min-height:32px}
+.shortlist-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.shortlist-box{background:#f8f5ee;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.shortlist-box h4{font-size:14px;margin:0 0 10px}.shortlist-box ul{margin:0;padding-left:20px;font-size:13px;overflow-wrap:anywhere}.shortlist-box li{margin:5px 0}
+.shortlist-box .hint{margin:0}.history-scroll{max-height:440px;overflow:auto}
+.pool-select{display:flex;gap:8px}.pool-select label{flex:1;margin:0!important;cursor:pointer;display:flex!important;gap:6px;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fffdf9}
+.pool-select input{appearance:auto!important;width:auto!important;min-height:0!important;margin:0!important}
+.names-shell [hidden]{display:none!important}
+@media(max-width:760px){.names-grid{grid-template-columns:1fr}.names-icon{display:none}.names-shell .panel{padding:17px}.names-hero{margin-bottom:17px}}
+@media(max-width:420px){.shortlist-grid{grid-template-columns:1fr}.names-shell .field-row{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<main class="names-shell">
+  <header class="names-hero">
+    <div><p class="eyebrow">YOUR SIMS · THEIR LITTLE LOVES</p><h1>Little <em>Names.</em></h1><p>Discover each Sim's baby-name taste, one name at a time. Compare their favourites and find a name they both love.</p></div>
+    <div class="names-icon" aria-hidden="true">✿</div>
+  </header>
+  <div id="status" class="notice" role="status" aria-live="polite"></div>
+  <section class="panel">
+    <p class="section-kicker">01 / WHO'S CHOOSING?</p>
+    <div class="field-row">
+      <div class="field"><label for="parentA">First Sim</label><select id="parentA"></select></div>
+      <div class="field"><label for="parentB">Second Sim (optional)</label><select id="parentB"></select></div>
+    </div>
+    <p class="hint" id="simHint">Sims are shared with The Palate → My Sims. Their preferences and tested names stay with their individual profiles.</p>
+    <button id="goSims" type="button" class="button button-subtle" hidden>Go to My Sims</button>
+  </section>
+  <div class="names-grid">
+    <div>
+      <form id="nameForm" class="panel">
+        <p class="section-kicker">02 / NAMEBERRY DETAILS</p>
+        <h2>Meet the name.</h2>
+        <p class="hint">Enter whatever Nameberry tells you. Only the name is required; unfilled details do not influence the result.</p>
+        <div class="field"><label>Shortlist</label><div class="pool-select"><label><input type="radio" name="pool" value="Girls" checked> Girls</label><label><input type="radio" name="pool" value="Boys"> Boys</label></div></div>
+        <div class="field"><label for="savedNamePicker">Previously entered names</label><select id="savedNamePicker"><option value="">Start a new name…</option></select><p class="hint">Names and Nameberry details are shared across Sims. Load a name to reuse its tags and details.</p></div><div class="field"><label for="babyName">Name <span class="required">*</span></label><input id="babyName" required maxlength="100" placeholder="e.g. Eleanor" autocomplete="off"></div>
+        <div class="field"><label for="nicknames">Possible nicknames</label><input id="nicknames" placeholder="Ellie, Nora" maxlength="300"><p class="hint">Separate multiple nicknames with commas.</p></div>
+        <div class="field-row"><div class="field"><label for="origin">Origin(s)</label><input id="origin" placeholder="English, French" maxlength="200"></div><div class="field"><label for="meaning">Meaning</label><input id="meaning" placeholder="As listed on Nameberry" maxlength="300"></div></div>
+        <div class="field-row"><div class="field"><label for="popularity">Popularity</label><select id="popularity"><option value="">Not specified</option><option>Very popular</option><option>Popular</option><option>Uncommon</option><option>Rare</option></select></div><div class="field"><label for="syllables">Syllables</label><select id="syllables"><option value="">Not specified</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div></div>
+        <div class="field"><label for="tagInput">Name styles &amp; associations</label><div class="tag-add"><input id="tagInput" maxlength="80" autocomplete="off" placeholder="Add a tag, e.g. Vintage"><button id="addTag" class="button button-subtle" type="button">+ Add</button></div><div id="selectedTags" class="tag-row" aria-label="Selected tags"></div><div class="hint">Click a suggestion, or type any tag and press Enter. Previously used tags are reusable.</div><div id="tagSuggestions" class="tag-row tag-suggestions" aria-label="Suggested tags"></div></div>
+        <div class="field"><label for="notes">Nameberry description / notes</label><textarea id="notes" maxlength="3000" rows="3" placeholder="Optional description, popularity rank, cultural associations or pronunciation…"></textarea><p class="hint">Saved as a reference. Add important associations as tags to include them in the test.</p></div>
+        <button id="testName" class="button button-primary full" type="submit">✦ Discover name tastes</button>
+        <div class="actions" style="margin-top:9px"><button class="button button-subtle" type="button" id="newName">+ New name</button><button class="button button-subtle" type="button" id="recalculate" disabled>Re-evaluate with current details</button></div>
+        <p class="hint">A Sim's first impression and each element preference are discovered once. Re-evaluation uses the same preferences, not new rolls.</p>
+      </form>
+    </div>
+    <div>
+      <section class="panel" aria-labelledby="verdictTitle">
+        <p class="section-kicker">03 / THE VERDICT</p><h2 id="verdictTitle">What do they think?</h2>
+        <div id="verdicts"><div class="notice">Select a Sim, enter a name and discover their reaction.</div></div>
+      </section>
+      <section class="panel" aria-labelledby="shortlistTitle">
+        <p class="section-kicker">04 / THE SHORTLISTS</p><h2 id="shortlistTitle">Little favourites.</h2>
+        <p class="hint">Up to three girls' and three boys' names per Sim. Loved names fill empty spots automatically; you can change each shortlist using the star buttons.</p>
+        <div id="shortlists"></div>
+        <div id="agreement"></div>
+      </section>
+    </div>
+  </div>
+  <section class="panel"><div class="result-heading"><div><p class="section-kicker">05 / NAME JOURNAL</p><h2>Previously tested names.</h2></div><div class="field" style="margin:0"><label for="historyFilter">Filter by shortlist</label><select id="historyFilter"><option value="">All names</option><option>Girls</option><option>Boys</option></select></div></div><p class="hint">Open an existing name to review its details and saved opinions, without rolling again.</p><div id="history" class="name-history history-scroll"></div></section>
+  <section class="panel"><p class="section-kicker">06 / THEIR PERSONAL TASTES</p><h2>Discovered preferences.</h2><p class="hint">Every origin, style tag, length and other tested detail gets its own enduring preference for each Sim. Change individual preferences manually if your story calls for it.</p><div id="preferences"></div></section>
+  <details class="panel"><summary><strong>Data &amp; backups</strong></summary><p class="hint" style="margin-top:12px">Little Names uses the same Sim IDs as The Palate. Naming data is stored privately in this browser; export a Little Names backup alongside your Palate backup. Existing relationship data has not been deleted.</p><div class="actions"><button id="exportNames" class="button button-subtle" type="button">Export Little Names</button><button id="importNames" class="button button-subtle" type="button">Restore Little Names backup</button><input id="importFile" type="file" accept=".json,application/json" hidden><a class="button button-subtle" href="./relationships.html?v=5" target="_blank" rel="noopener">Previous relationships archive ↗</a></div></details>
+</main>
+<script src="./little-names.js?v=1"></script>
+</body>
+</html>
