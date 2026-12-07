@@ -1,7 +1,9 @@
 'use strict';
 (() => {
   const KEY = 'simscapades-little-names-v1', SIM_KEY = 'ts4-the-palate-v1';
-  const POOLS = ['Girls','Boys'];
+  const SHORTLISTS = ['Girls','Boys'];
+  const POOLS = [...SHORTLISTS,'Unisex'];
+  const eligible = (n,pool) => !!n && SHORTLISTS.includes(pool) && (n.pool===pool||n.pool==='Unisex');
   const REACTIONS = ['Hate','Dislike','Undecided','Like','Love'];
   const START_TAGS = ['Classic','Vintage','Modern','Traditional','Unusual','Rare','Literary','Nature-inspired','Royal','Elegant','Playful','Strong','Soft','Biblical','Unisex','International','Old-fashioned','Trendy'];
   const CATS = {impression:'First impression',length:'Length',ending:'Ending',syllables:'Syllables',origin:'Origin',meaning:'Meaning',popularity:'Popularity',tag:'Style / association',nickname:'Nickname',similarity:'Similarity to own name'};
@@ -47,9 +49,13 @@
         });
         return {nameId:r.nameId,verdict:r.verdict,parts,time:typeof r.time==='string'?r.time:'',manual:!!r.manual};
       });
-      const shortlist=[];
-      for(const pool of POOLS)for(const id of [...new Set(p.shortlist)].filter(id=>ratingIds.has(id)&&names.find(n=>n.id===id)?.pool===pool).slice(0,3))shortlist.push(id);
-      profiles.push({simId:p.simId,prefs,ratings,shortlist});
+      // Restore original backups as well as independent girls'/boys' lists.
+      const shortlists={};
+      for(const pool of SHORTLISTS){
+        const source=Array.isArray(p.shortlists?.[pool])?p.shortlists[pool]:p.shortlist;
+        shortlists[pool]=[...new Set(source)].filter(id=>ratingIds.has(id)&&eligible(names.find(n=>n.id===id),pool)).slice(0,3);
+      }
+      profiles.push({simId:p.simId,prefs,ratings,shortlist:[...new Set(SHORTLISTS.flatMap(pool=>shortlists[pool]))],shortlists});
     }
     return {version:1,names,profiles};
   }
@@ -59,15 +65,23 @@
   }
   function commit(next,restore=false){
     if(blocked&&!restore){status('Saved data is unreadable. Restore a valid backup before making changes.',true);return false;}
-    try{localStorage.setItem(KEY,JSON.stringify(next));state=next;blocked=false;return true;}
+    try{
+      for(const p of next.profiles)p.shortlist=[...new Set(SHORTLISTS.flatMap(pool=>p.shortlists[pool]))];
+      localStorage.setItem(KEY,JSON.stringify(next));state=next;blocked=false;return true;
+    }
     catch(e){status('Could not save in this browser. No changes were applied. Check storage space or export a backup.',true);return false;}
   }
   function profile(data,simId,create=false){
     let p=data.profiles.find(x=>x.simId===simId);
-    if(!p&&create){p={simId,prefs:[],ratings:[],shortlist:[]};data.profiles.push(p);}
+    if(!p&&create){p={simId,prefs:[],ratings:[],shortlist:[],shortlists:{Girls:[],Boys:[]}};data.profiles.push(p);}
     return p;
   }
   function rating(p,id){return p?.ratings.find(x=>x.nameId===id);}
+  function list(p,pool){return p?.shortlists?.[pool]||[];}
+  function addLoved(p,n,r,pools=SHORTLISTS){
+    if(!n||r?.verdict!=='Love')return;
+    for(const pool of pools)if(eligible(n,pool)&&!list(p,pool).includes(n.id)&&list(p,pool).length<3)p.shortlists[pool].push(n.id);
+  }
   function byName(id){return state.names.find(x=>x.id===id);}
   function picked(){return [$('parentA').value,$('parentB').value].filter((v,i,a)=>v&&a.indexOf(v)===i).map(id=>sims.find(s=>s.id===id)).filter(Boolean);}
   function refreshSims(preselect){
@@ -100,8 +114,19 @@
     $('tagInput').value='';renderTags();
   }
   function readName(){
-    const name=limited($('babyName').value,100),pool=document.querySelector('input[name="pool"]:checked').value;
-    const old=state.names.find(x=>norm(x.name)===norm(name)&&x.pool===pool);
+    const name=limited($('babyName').value,100);
+    let pool=document.querySelector('input[name="pool"]:checked').value;
+    const matches=state.names.filter(x=>norm(x.name)===norm(name));
+    const canonical=matches.find(x=>x.pool==='Unisex');
+    const opened=matches.find(x=>x.id===activeName);
+    let old=matches.find(x=>x.pool===pool);
+    if(canonical){
+      // One unisex record, even when a parent enters the name under Girls or Boys.
+      old=canonical;pool='Unisex';
+    }else if(pool==='Unisex'){
+      if(matches.length>1&&!opened)throw Error('This name has separate older girls’ and boys’ records. Open the one you want to use and change it to Unisex; the other saved record will remain intact.');
+      old=opened||matches[0];
+    }
     return {id:old?.id||uid(),name,pool,nicknames:split($('nicknames').value),origins:split($('origin').value),meaning:limited($('meaning').value,300),popularity:$('popularity').value,syllables:$('syllables').value,tags:[...draftTags],notes:$('notes').value.trim().slice(0,3000)};
   }
   function nameFields(n){
@@ -140,13 +165,17 @@
   function test(recalc=false){
     const people=picked();if(!$('parentA').value||!people.length){status('Choose a Sim first.',true);return;}
     if($('tagInput').value.trim())addTags($('tagInput').value);
-    let n=readName();
+    let n;
+    try{n=readName();}catch(err){status(err.message,true);return;}
     if(!n.name){$('babyName').reportValidity();status('Enter a baby name first.',true);return;}
     const existing=byName(n.id), reused=!!existing&&activeName!==n.id;
-    if(reused){n=existing;nameFields(existing);}
+    const upgraded=!!existing&&existing.pool!=='Unisex'&&n.pool==='Unisex';
+    if(reused){n={...existing,pool:n.pool};nameFields(n);}
     const next=structuredClone(state);
     const i=next.names.findIndex(x=>x.id===n.id);
     if(i<0)next.names.push(n);else next.names[i]=n;
+    // Reclassifying keeps prior ratings/shortlists. Only the newly eligible list may fill.
+    if(upgraded)for(const p of next.profiles)addLoved(p,n,rating(p,n.id),SHORTLISTS.filter(pool=>pool!==existing.pool));
     let fresh=0;
     for(const sim of people){
       const p=profile(next,sim.id,true),old=rating(p,n.id);
@@ -154,9 +183,9 @@
       const r=assess(n,sim,p);
       if(old)p.ratings[p.ratings.findIndex(x=>x.nameId===n.id)]=r;else p.ratings.push(r);
       fresh++;
-      if(r.verdict==='Love'&&!p.shortlist.includes(n.id)&&p.shortlist.filter(id=>next.names.find(x=>x.id===id)?.pool===n.pool).length<3)p.shortlist.push(n.id);
+      addLoved(p,n,r);
     }
-    if(commit(next)){activeName=n.id;renderTags();renderAll();status(reused?'Existing name details reused; opinions saved or retrieved. Open the name to edit its details.':fresh?(recalc?'Re-evaluated using known tastes. New details were discovered if necessary.':'Reactions saved to the selected Sim profiles.'):'Existing opinions retrieved, not rerolled. Re-evaluate to include changed details.');}
+    if(commit(next)){activeName=n.id;document.querySelectorAll('input[name="pool"]').forEach(x=>x.checked=x.value===n.pool);renderTags();renderAll();status(upgraded?'Name changed to Unisex. Existing opinions kept and now eligible for both shortlists.':reused?'Existing name details reused; opinions saved or retrieved. Open the name to edit its details.':fresh?(recalc?'Re-evaluated using known tastes. New details were discovered if necessary.':'Reactions saved to the selected Sim profiles.'):'Existing opinions retrieved, not rerolled. Re-evaluate to include changed details.');}
   }
   function renderVerdicts(){
     const n=byName(activeName),people=picked();
@@ -165,28 +194,28 @@
     $('verdicts').innerHTML='<div class="result-heading"><h2>'+esc(n.name)+'</h2><span class="chip">'+esc(n.pool)+'</span></div>'+people.map(sim=>{
       const p=profile(state,sim.id),r=rating(p,n.id);
       if(!r)return '<div class="reaction-card"><strong>'+esc(sim.name)+'</strong><p class="hint">Not tested by this Sim yet.</p></div>';
-      const starred=p.shortlist.includes(n.id);
-      return '<article class="reaction-card"><div class="reaction-top"><strong>'+esc(sim.name)+'</strong>'+badge(r.verdict)+'</div><p class="hint">'+(r.manual?'Personal opinion set manually.':'Saved name taste · no percentages')+'</p><div class="actions"><button type="button" class="button button-subtle" data-star="'+esc(n.id)+'" data-sim="'+esc(sim.id)+'">'+(starred?'★ Remove from shortlist':'☆ Add to shortlist')+'</button></div><details class="reaction-details"><summary>What influenced their opinion?</summary>'+r.parts.map(t=>'<div class="detail-row"><span>'+esc(CATS[t.category])+'<small>'+esc(t.value)+'</small></span>'+badge(REACTIONS[t.v+2])+'</div>').join('')+'<div class="field" style="margin-top:12px"><label for="manual-'+esc(sim.id)+'">Personal exception</label><select id="manual-'+esc(sim.id)+'" data-manual="'+esc(n.id)+'" data-sim="'+esc(sim.id)+'"><option value="">Change overall opinion…</option>'+REACTIONS.map(v=>'<option>'+v+'</option>').join('')+'</select></div></details></article>';
+      const starButtons=SHORTLISTS.filter(pool=>eligible(n,pool)).map(pool=>'<button type="button" class="button button-subtle" data-star="'+esc(n.id)+'" data-sim="'+esc(sim.id)+'" data-pool="'+pool+'">'+(list(p,pool).includes(n.id)?'★ Remove from ':'☆ Add to ')+pool.toLowerCase()+'’ shortlist</button>').join('');
+      return '<article class="reaction-card"><div class="reaction-top"><strong>'+esc(sim.name)+'</strong>'+badge(r.verdict)+'</div><p class="hint">'+(r.manual?'Personal opinion set manually.':'Saved name taste · no percentages')+'</p><div class="actions">'+starButtons+'</div><details class="reaction-details"><summary>What influenced their opinion?</summary>'+r.parts.map(t=>'<div class="detail-row"><span>'+esc(CATS[t.category])+'<small>'+esc(t.value)+'</small></span>'+badge(REACTIONS[t.v+2])+'</div>').join('')+'<div class="field" style="margin-top:12px"><label for="manual-'+esc(sim.id)+'">Personal exception</label><select id="manual-'+esc(sim.id)+'" data-manual="'+esc(n.id)+'" data-sim="'+esc(sim.id)+'"><option value="">Change overall opinion…</option>'+REACTIONS.map(v=>'<option>'+v+'</option>').join('')+'</select></div></details></article>';
     }).join('');
   }
   function renderShortlists(){
     const people=picked();
     $('shortlists').innerHTML=people.map(sim=>{
       const p=profile(state,sim.id);
-      return '<div class="reaction-card"><h3>'+esc(sim.name)+'</h3><div class="shortlist-grid">'+POOLS.map(pool=>{
-        const names=(p?.shortlist||[]).map(byName).filter(n=>n?.pool===pool);
-        return '<div class="shortlist-box"><h4>'+pool+' · '+names.length+'/3</h4>'+(names.length?'<ul>'+names.map(n=>'<li><button type="button" class="chip-button" data-open="'+esc(n.id)+'">'+esc(n.name)+'</button> <button type="button" class="chip-button" data-star="'+esc(n.id)+'" data-sim="'+esc(sim.id)+'" aria-label="Remove '+esc(n.name)+' from shortlist">×</button></li>').join('')+'</ul>':'<p class="hint">No shortlisted names yet.</p>')+'</div>';
+      return '<div class="reaction-card"><h3>'+esc(sim.name)+'</h3><div class="shortlist-grid">'+SHORTLISTS.map(pool=>{
+        const names=list(p,pool).map(byName).filter(n=>eligible(n,pool));
+        return '<div class="shortlist-box"><h4>'+pool+' · '+names.length+'/3</h4>'+(names.length?'<ul>'+names.map(n=>'<li><button type="button" class="chip-button" data-open="'+esc(n.id)+'">'+esc(n.name)+'</button> <button type="button" class="chip-button" data-star="'+esc(n.id)+'" data-sim="'+esc(sim.id)+'" data-pool="'+pool+'" aria-label="Remove '+esc(n.name)+' from '+pool.toLowerCase()+' shortlist">×</button></li>').join('')+'</ul>':'<p class="hint">No shortlisted names yet.</p>')+'</div>';
       }).join('')+'</div></div>';
     }).join('')||'<p class="hint">Select a Sim to see their shortlist.</p>';
     if(people.length!==2){$('agreement').innerHTML='';return;}
     const a=profile(state,people[0].id),b=profile(state,people[1].id);
-    const shared=state.names.filter(n=>a?.shortlist.includes(n.id)&&b?.shortlist.includes(n.id));
+    const shared=SHORTLISTS.flatMap(pool=>state.names.filter(n=>list(a,pool).includes(n.id)&&list(b,pool).includes(n.id)).map(n=>({name:n.name,pool})));
     const mutual=state.names.filter(n=>[rating(a,n.id)?.verdict,rating(b,n.id)?.verdict].every(v=>v==='Love'||v==='Like'));
     $('agreement').innerHTML='<div class="reaction-card"><h3>Two yeses, one little name.</h3><p class="hint"><strong>On both shortlists:</strong> '+(shared.map(n=>esc(n.name)+' ('+n.pool+')').join(', ')||'None yet')+'</p><p class="hint"><strong>Both love or like:</strong> '+(mutual.map(n=>esc(n.name)+' ('+n.pool+')').join(', ')||'None yet')+'</p></div>';
   }
   function renderHistory(){
     const people=picked(),pool=$('historyFilter').value;
-    const items=state.names.filter(n=>(!pool||n.pool===pool)&&people.some(s=>rating(profile(state,s.id),n.id))).slice().reverse();
+    const items=state.names.filter(n=>(!pool||n.pool===pool||eligible(n,pool))&&people.some(s=>rating(profile(state,s.id),n.id))).slice().reverse();
     $('history').innerHTML=items.map(n=>'<div class="name-row"><div><strong>'+esc(n.name)+'</strong><small>'+esc(n.pool)+(n.tags.length?' · '+esc(n.tags.join(', ')):'')+'</small></div><div class="actions">'+people.map(s=>{const r=rating(profile(state,s.id),n.id);return '<span class="hint">'+esc(s.name)+': '+(r?badge(r.verdict):'Not tested')+'</span>'}).join('')+'<button class="button button-subtle" type="button" data-open="'+esc(n.id)+'">Open →</button></div></div>').join('')||'<p class="hint">No tested names for these Sims yet.</p>';
   }
   function renderPreferences(){
@@ -201,11 +230,11 @@
     $('savedNamePicker').value=activeName;
   }
   function renderAll(){renderNamePicker();renderVerdicts();renderShortlists();renderHistory();renderPreferences();announceHeight();}
-  function toggleStar(simId,id){
+  function toggleStar(simId,id,pool){
     const next=structuredClone(state),p=profile(next,simId),n=byName(id);
-    if(!p||!n||!rating(p,id))return;
-    if(p.shortlist.includes(id))p.shortlist=p.shortlist.filter(x=>x!==id);
-    else{if(p.shortlist.filter(x=>byName(x)?.pool===n.pool).length>=3){status('This shortlist already has three '+n.pool.toLowerCase()+' names. Remove one before adding another.',true);return;}p.shortlist.push(id);}
+    if(!p||!n||!rating(p,id)||!eligible(n,pool))return;
+    if(list(p,pool).includes(id))p.shortlists[pool]=list(p,pool).filter(x=>x!==id);
+    else{if(list(p,pool).length>=3){status('This shortlist already has three '+pool.toLowerCase()+' names. Remove one before adding another.',true);return;}p.shortlists[pool].push(id);}
     if(commit(next)){renderAll();status('Shortlist updated.');}
   }
   function announceHeight(){if(parent!==window)parent.postMessage({type:'simscapades-names-height',height:Math.ceil(document.querySelector('.names-shell').getBoundingClientRect().height+24)},location.origin);}
@@ -225,13 +254,13 @@
     if(b.hasAttribute('data-add-tag'))addTags(b.dataset.addTag);
     else if(b.hasAttribute('data-remove-tag')){draftTags.splice(Number(b.dataset.removeTag),1);renderTags();}
     else if(b.dataset.open){const n=byName(b.dataset.open);if(n){nameFields(n);status('Saved name and reactions loaded.');$('babyName').scrollIntoView({block:'nearest'});}}
-    else if(b.dataset.star)toggleStar(b.dataset.sim,b.dataset.star);
+    else if(b.dataset.star)toggleStar(b.dataset.sim,b.dataset.star,b.dataset.pool);
   });
   document.addEventListener('change',e=>{
     const el=e.target;
     if(el.dataset.manual&&REACTIONS.includes(el.value)){
       const next=structuredClone(state),p=profile(next,el.dataset.sim),r=rating(p,el.dataset.manual);
-      if(r){r.verdict=el.value;r.manual=true;if(r.verdict==='Love'&&!p.shortlist.includes(r.nameId)&&p.shortlist.filter(id=>byName(id)?.pool===byName(r.nameId)?.pool).length<3)p.shortlist.push(r.nameId);if(commit(next)){renderAll();status('Personal opinion saved. Their underlying tastes are unchanged.');}}
+      if(r){r.verdict=el.value;r.manual=true;addLoved(p,byName(r.nameId),r);if(commit(next)){renderAll();status('Personal opinion saved. Their underlying tastes are unchanged.');}}
     }else if(el.hasAttribute('data-pref')){
       const next=structuredClone(state),p=profile(next,el.dataset.sim),v=Number(el.value),pref=p?.prefs[Number(el.dataset.pref)];
       if(pref&&Number.isInteger(v)&&v>=-2&&v<=2){pref.v=v;if(commit(next)){renderAll();status('Preference updated. Existing opinions remain saved until re-evaluated.');}}
