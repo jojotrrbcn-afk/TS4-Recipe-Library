@@ -39,7 +39,7 @@ body{background:transparent;min-width:0}
 .shortlist-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.shortlist-box{background:#f8f5ee;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 .shortlist-box h4{font-size:14px;margin:0 0 10px}.shortlist-box ul{margin:0;padding-left:20px;font-size:13px;overflow-wrap:anywhere}.shortlist-box li{margin:5px 0}
 .shortlist-box .hint{margin:0}.history-scroll{max-height:440px;overflow:auto}
-.pool-select{display:flex;gap:8px}.pool-select label{flex:1;margin:0!important;cursor:pointer;display:flex!important;gap:6px;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fffdf9}
+.pool-select{display:flex;gap:8px;flex-wrap:wrap}.pool-select label{flex:1;margin:0!important;cursor:pointer;display:flex!important;gap:6px;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fffdf9}
 .pool-select input{appearance:auto!important;width:auto!important;min-height:0!important;margin:0!important}
 .names-shell [hidden]{display:none!important}
 @media(max-width:760px){.names-grid{grid-template-columns:1fr}.names-icon{display:none}.names-shell .panel{padding:17px}.names-hero{margin-bottom:17px}}
@@ -68,7 +68,7 @@ body{background:transparent;min-width:0}
         <p class="section-kicker">02 / NAMEBERRY DETAILS</p>
         <h2>Meet the name.</h2>
         <p class="hint">Enter whatever Nameberry tells you. Only the name is required; unfilled details do not influence the result.</p>
-        <div class="field"><label>Shortlist</label><div class="pool-select"><label><input type="radio" name="pool" value="Girls" checked> Girls</label><label><input type="radio" name="pool" value="Boys"> Boys</label></div></div>
+        <div class="field"><label>Name category</label><div class="pool-select"><label><input type="radio" name="pool" value="Girls" checked> Girls</label><label><input type="radio" name="pool" value="Boys"> Boys</label><label><input type="radio" name="pool" value="Unisex"> Unisex</label></div><p class="hint">Unisex names can appear on both shortlists, with one saved opinion per Sim.</p></div>
         <div class="field"><label for="savedNamePicker">Previously entered names</label><select id="savedNamePicker"><option value="">Start a new name…</option></select><p class="hint">Names and Nameberry details are shared across Sims. Load a name to reuse its tags and details.</p></div><div class="field"><label for="babyName">Name <span class="required">*</span></label><input id="babyName" required maxlength="100" placeholder="e.g. Eleanor" autocomplete="off"></div>
         <div class="field"><label for="nicknames">Possible nicknames</label><input id="nicknames" placeholder="Ellie, Nora" maxlength="300"><p class="hint">Separate multiple nicknames with commas.</p></div>
         <div class="field-row"><div class="field"><label for="origin">Origin(s)</label><input id="origin" placeholder="English, French" maxlength="200"></div><div class="field"><label for="meaning">Meaning</label><input id="meaning" placeholder="As listed on Nameberry" maxlength="300"></div></div>
@@ -87,16 +87,16 @@ body{background:transparent;min-width:0}
       </section>
       <section class="panel" aria-labelledby="shortlistTitle">
         <p class="section-kicker">04 / THE SHORTLISTS</p><h2 id="shortlistTitle">Little favourites.</h2>
-        <p class="hint">Up to three girls' and three boys' names per Sim. Loved names fill empty spots automatically; you can change each shortlist using the star buttons.</p>
+        <p class="hint">Up to three girls' and three boys' names per Sim. Loved names fill empty spots automatically; unisex names can fill a spot in both lists. You can manage them separately with the star buttons.</p>
         <div id="shortlists"></div>
         <div id="agreement"></div>
       </section>
     </div>
   </div>
-  <section class="panel"><div class="result-heading"><div><p class="section-kicker">05 / NAME JOURNAL</p><h2>Previously tested names.</h2></div><div class="field" style="margin:0"><label for="historyFilter">Filter by shortlist</label><select id="historyFilter"><option value="">All names</option><option>Girls</option><option>Boys</option></select></div></div><p class="hint">Open an existing name to review its details and saved opinions, without rolling again.</p><div id="history" class="name-history history-scroll"></div></section>
+  <section class="panel"><div class="result-heading"><div><p class="section-kicker">05 / NAME JOURNAL</p><h2>Previously tested names.</h2></div><div class="field" style="margin:0"><label for="historyFilter">Filter by category</label><select id="historyFilter"><option value="">All names</option><option>Girls</option><option>Boys</option><option>Unisex</option></select></div></div><p class="hint">Open an existing name to review its details and saved opinions, without rolling again.</p><div id="history" class="name-history history-scroll"></div></section>
   <section class="panel"><p class="section-kicker">06 / THEIR PERSONAL TASTES</p><h2>Discovered preferences.</h2><p class="hint">Every origin, style tag, length and other tested detail gets its own enduring preference for each Sim. Change individual preferences manually if your story calls for it.</p><div id="preferences"></div></section>
   <details class="panel"><summary><strong>Data &amp; backups</strong></summary><p class="hint" style="margin-top:12px">Little Names uses the same Sim IDs as The Palate. Naming data is stored privately in this browser; export a Little Names backup alongside your Palate backup. Existing relationship data has not been deleted.</p><div class="actions"><button id="exportNames" class="button button-subtle" type="button">Export Little Names</button><button id="importNames" class="button button-subtle" type="button">Restore Little Names backup</button><input id="importFile" type="file" accept=".json,application/json" hidden><a class="button button-subtle" href="./relationships.html?v=5" target="_blank" rel="noopener">Previous relationships archive ↗</a></div></details>
 </main>
-<script src="./little-names.js?v=1"></script>
+<script src="./little-names.js?v=2"></script>
 </body>
 </html>
