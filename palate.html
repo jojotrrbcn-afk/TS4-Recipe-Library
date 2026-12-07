@@ -329,8 +329,18 @@ function linkedNames(s){
   const ratings=Array.isArray(p?.ratings)?p.ratings:[];
   const saved=Array.isArray(p?.shortlist)?p.shortlist:[];
   const shortlist=pool=>(Array.isArray(p?.shortlists?.[pool])?p.shortlists[pool]:saved).map(id=>names.find(n=>n.id===id&&(n.pool===pool||n.pool==='Unisex'))).filter(Boolean).map(n=>tagnode(n.name,'special')).join(' ')||'<span class="hint">None yet</span>';
-  const loved=ratings.filter(r=>r.verdict==='Love').map(r=>names.find(n=>n.id===r.nameId)).filter(Boolean);
-  return '<div class="separator"></div><h4>Little Names · Baby name tastes</h4><p class="hint">'+ratings.length+' tested names · '+(p?.prefs?.length||0)+' discovered preferences</p><div class="mini" style="margin:8px 0"><b>Girls’ shortlist:</b> '+shortlist('Girls')+'</div><div class="mini" style="margin:8px 0"><b>Boys’ shortlist:</b> '+shortlist('Boys')+'</div><div class="mini" style="margin:8px 0"><b>Loved names:</b> '+(loved.length?loved.slice(0,20).map(n=>tagnode(n.name,'special')).join(' '):'<span class="hint">None yet</span>')+(loved.length>20?' <span class="hint">+'+(loved.length-20)+' more</span>':'')+'</div><button class="btn outline small" data-action="open-names">Open Little Names →</button>';
+  const loved=ratings.flatMap(r=>{
+    const n=names.find(n=>n.id===r.nameId);if(!n)return [];
+    if(n.pool!=='Unisex')return r.verdict==='Love'?[n.name]:[];
+    const directions=['Girls','Boys'].filter(pool=>r.variants?.[pool]?.verdict==='Love').map(pool=>n.name+' ('+(pool==='Girls'?'girl':'boy')+')');
+    return directions.length||Object.keys(r.variants||{}).length?directions:r.verdict==='Love'?[n.name+' (previous overall)']:[];
+  });
+  const unisex=ratings.flatMap(r=>{
+    const n=names.find(n=>n.id===r.nameId&&n.pool==='Unisex');if(!n)return [];
+    return [{name:n.name,girls:r.variants?.Girls?.verdict,boys:r.variants?.Boys?.verdict,legacy:r.verdict}];
+  });
+  const unisexSummary=unisex.length?'<details class="mini" style="margin:8px 0"><summary><b>Unisex name opinions ('+unisex.length+')</b></summary>'+unisex.map(n=>'<div style="margin:6px 0"><b>'+esc(n.name)+'</b> · Girl: '+esc(n.girls||'Not tested')+' · Boy: '+esc(n.boys||'Not tested')+(n.legacy?' <span class="hint">(Previous overall: '+esc(n.legacy)+')</span>':'')+'</div>').join('')+'</details>':'';
+  return '<div class="separator"></div><h4>Little Names · Baby name tastes</h4><p class="hint">'+ratings.length+' tested names · '+(p?.prefs?.length||0)+' discovered preferences</p><div class="mini" style="margin:8px 0"><b>Girls’ shortlist:</b> '+shortlist('Girls')+'</div><div class="mini" style="margin:8px 0"><b>Boys’ shortlist:</b> '+shortlist('Boys')+'</div><div class="mini" style="margin:8px 0"><b>Loved names:</b> '+(loved.length?loved.slice(0,20).map(name=>tagnode(name,'special')).join(' '):'<span class="hint">None yet</span>')+(loved.length>20?' <span class="hint">+'+(loved.length-20)+' more</span>':'')+'</div>'+unisexSummary+'<button class="btn outline small" data-action="open-names">Open Little Names →</button>';
  } catch(e) {return '<div class="separator"></div><h4>Little Names</h4><button class="btn outline small" data-action="open-names">Open Little Names →</button>'}
 }
 function renderSimProfile(s){pvals(s);const fav=s.favourites;let foodPrefs=Object.entries(s.prefs.ingredients).filter(([tag,val])=>Number(val)>0);let prefCount=Object.values(s.prefs).reduce((n,p)=>n+Object.keys(p).length,0);
