@@ -36,6 +36,7 @@ body{background:transparent;min-width:0}
 .result-heading{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.result-heading h2{overflow-wrap:anywhere}
 .name-history{display:grid;gap:8px}.name-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e6dfd2}.name-row:last-child{border:none}
 .name-row>div:first-child{min-width:0;overflow-wrap:anywhere}.name-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.name-row .button{padding:5px 9px;min-height:32px}
+.variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:12px 0}.variant-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9}.variant-card .reaction-top{flex-wrap:wrap;gap:6px}.variant-card .reaction-top strong{font-size:14px}.history-reactions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.history-reactions span{white-space:nowrap}
 .shortlist-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.shortlist-box{background:#f8f5ee;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 .shortlist-box h4{font-size:14px;margin:0 0 10px}.shortlist-box ul{margin:0;padding-left:20px;font-size:13px;overflow-wrap:anywhere}.shortlist-box li{margin:5px 0}
 .shortlist-box .hint{margin:0}.history-scroll{max-height:440px;overflow:auto}
@@ -68,7 +69,7 @@ body{background:transparent;min-width:0}
         <p class="section-kicker">02 / NAMEBERRY DETAILS</p>
         <h2>Meet the name.</h2>
         <p class="hint">Enter whatever Nameberry tells you. Only the name is required; unfilled details do not influence the result.</p>
-        <div class="field"><label>Name category</label><div class="pool-select"><label><input type="radio" name="pool" value="Girls" checked> Girls</label><label><input type="radio" name="pool" value="Boys"> Boys</label><label><input type="radio" name="pool" value="Unisex"> Unisex</label></div><p class="hint">Unisex names can appear on both shortlists, with one saved opinion per Sim.</p></div>
+        <div class="field"><label>Name category</label><div class="pool-select"><label><input type="radio" name="pool" value="Girls" checked> Girls</label><label><input type="radio" name="pool" value="Boys"> Boys</label><label><input type="radio" name="pool" value="Unisex"> Unisex</label></div><p class="hint">Enter a unisex name once to discover separate saved girls’ and boys’ opinions for each Sim.</p></div>
         <div class="field"><label for="savedNamePicker">Previously entered names</label><select id="savedNamePicker"><option value="">Start a new name…</option></select><p class="hint">Names and Nameberry details are shared across Sims. Load a name to reuse its tags and details.</p></div><div class="field"><label for="babyName">Name <span class="required">*</span></label><input id="babyName" required maxlength="100" placeholder="e.g. Eleanor" autocomplete="off"></div>
         <div class="field"><label for="nicknames">Possible nicknames</label><input id="nicknames" placeholder="Ellie, Nora" maxlength="300"><p class="hint">Separate multiple nicknames with commas.</p></div>
         <div class="field-row"><div class="field"><label for="origin">Origin(s)</label><input id="origin" placeholder="English, French" maxlength="200"></div><div class="field"><label for="meaning">Meaning</label><input id="meaning" placeholder="As listed on Nameberry" maxlength="300"></div></div>
@@ -77,7 +78,7 @@ body{background:transparent;min-width:0}
         <div class="field"><label for="notes">Nameberry description / notes</label><textarea id="notes" maxlength="3000" rows="3" placeholder="Optional description, popularity rank, cultural associations or pronunciation…"></textarea><p class="hint">Saved as a reference. Add important associations as tags to include them in the test.</p></div>
         <button id="testName" class="button button-primary full" type="submit">✦ Discover name tastes</button>
         <div class="actions" style="margin-top:9px"><button class="button button-subtle" type="button" id="newName">+ New name</button><button class="button button-subtle" type="button" id="recalculate" disabled>Re-evaluate with current details</button></div>
-        <p class="hint">A Sim's first impression and each element preference are discovered once. Re-evaluation uses the same preferences, not new rolls.</p>
+        <p class="hint">A Sim's first impressions (separate for girls and boys for unisex names) and each element preference are discovered once. Re-evaluation uses the same preferences, not new rolls.</p>
       </form>
     </div>
     <div>
@@ -87,16 +88,16 @@ body{background:transparent;min-width:0}
       </section>
       <section class="panel" aria-labelledby="shortlistTitle">
         <p class="section-kicker">04 / THE SHORTLISTS</p><h2 id="shortlistTitle">Little favourites.</h2>
-        <p class="hint">Up to three girls' and three boys' names per Sim. Loved names fill empty spots automatically; unisex names can fill a spot in both lists. You can manage them separately with the star buttons.</p>
+        <p class="hint">Up to three girls' and three boys' names per Sim. Loved names fill empty spots automatically; unisex names qualify separately for each list. You can manage them separately with the star buttons.</p>
         <div id="shortlists"></div>
         <div id="agreement"></div>
       </section>
     </div>
   </div>
-  <section class="panel"><div class="result-heading"><div><p class="section-kicker">05 / NAME JOURNAL</p><h2>Previously tested names.</h2></div><div class="field" style="margin:0"><label for="historyFilter">Filter by category</label><select id="historyFilter"><option value="">All names</option><option>Girls</option><option>Boys</option><option>Unisex</option></select></div></div><p class="hint">Open an existing name to review its details and saved opinions, without rolling again.</p><div id="history" class="name-history history-scroll"></div></section>
+  <section class="panel"><div class="result-heading"><div><p class="section-kicker">05 / NAME JOURNAL</p><h2>Previously tested names.</h2></div><div class="field" style="margin:0"><label for="historyFilter">Filter by category</label><select id="historyFilter"><option value="">All names</option><option>Girls</option><option>Boys</option><option>Unisex</option></select></div></div><p class="hint">Open an existing name to review saved opinions without rolling again. For older unisex names, select Discover name tastes to fill in missing girls’ and boys’ opinions.</p><div id="history" class="name-history history-scroll"></div></section>
   <section class="panel"><p class="section-kicker">06 / THEIR PERSONAL TASTES</p><h2>Discovered preferences.</h2><p class="hint">Every origin, style tag, length and other tested detail gets its own enduring preference for each Sim. Change individual preferences manually if your story calls for it.</p><div id="preferences"></div></section>
   <details class="panel"><summary><strong>Data &amp; backups</strong></summary><p class="hint" style="margin-top:12px">Little Names uses the same Sim IDs as The Palate. Naming data is stored privately in this browser; export a Little Names backup alongside your Palate backup. Existing relationship data has not been deleted.</p><div class="actions"><button id="exportNames" class="button button-subtle" type="button">Export Little Names</button><button id="importNames" class="button button-subtle" type="button">Restore Little Names backup</button><input id="importFile" type="file" accept=".json,application/json" hidden><a class="button button-subtle" href="./relationships.html?v=5" target="_blank" rel="noopener">Previous relationships archive ↗</a></div></details>
 </main>
-<script src="./little-names.js?v=2"></script>
+<script src="./little-names.js?v=3"></script>
 </body>
 </html>
